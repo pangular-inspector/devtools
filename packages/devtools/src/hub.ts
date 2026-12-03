@@ -12,7 +12,9 @@ import type { PangularServerPlugin } from './plugin.ts';
 import { withMessagesPanel } from './hub-messages-panel.ts';
 import { hubTerminals, terminalsEnabled, withTerminals } from './hub-terminals.ts';
 import {
+  allowedHostsWarning,
   blockedOriginReporter,
+  hubOriginRegistryFor,
   isAllowedHubRequest,
   isHubPath,
   refuseHubRequest,
@@ -58,6 +60,14 @@ export type PangularHubOptions = Partial<Omit<InitHubOptions, 'devframes' | 'ui'
      * ignored. Off by default: only this machine.
      */
     allowLan?: boolean;
+    /**
+     * Other names this machine answers to, such as `myapp.test` in
+     * `/etc/hosts`, read like Vite's `server.allowedHosts`: a name, or
+     * `.example.test` for the domain and its subdomains. The hub trusts each
+     * as `Host` and as the host of an `Origin`. `true` lets any `Host`
+     * through, but only a page on that same host as `Origin`.
+     */
+    allowedHosts?: string[] | true;
     /**
      * Add a terminals dock that runs the project's own build and test
      * commands (its `build` and `test` scripts, or `ng build` and `ng test`).
@@ -317,12 +327,13 @@ const EXPRESS_LAN_FIX = 'To answer other machines, pass allowLan: true and keep 
 export function hubGatePolicy(
   allowedOrigins: NonNullable<InitHubOptions['allowedOrigins']>,
   remote = false,
+  allowedHosts?: HubOriginPolicy['allowedHosts'],
 ): HubOriginPolicy | undefined {
   if (allowedOrigins === false) return undefined;
   const isAllowed = Array.isArray(allowedOrigins)
     ? (origin: string) => isAllowedOrigin(origin, allowedOrigins)
     : (origin: string) => (allowedOrigins as WsOriginRegistry).isAllowed(origin);
-  return { isAllowedOrigin: isAllowed, remote };
+  return { isAllowedOrigin: isAllowed, remote, ...(allowedHosts ? { allowedHosts } : {}) };
 }
 
 /** Puts the gate in front of the hub's Express middleware and WebSocket upgrades. */
@@ -388,7 +399,7 @@ function gatedTransport(
  * `Host`, and the origin check. Off in production unless `enabled` is `true`.
  */
 export function initPangularHub(options: PangularHubOptions = {}): PangularHub {
-  const { enabled, allowLan, terminals, ...hubOptions } = options;
+  const { enabled, allowLan, terminals, allowedHosts, ...hubOptions } = options;
   const base = normalizeHubBase(hubOptions.base ?? PANGULAR_HUB_BASE);
   if (!hubEnabled(enabled)) return disabledHub(base);
   const authOn = hubOptions.auth !== false;
@@ -402,7 +413,9 @@ export function initPangularHub(options: PangularHubOptions = {}): PangularHub {
   const policy =
     hubOptions.allowedOrigins === false
       ? undefined
-      : hubGatePolicy(hubAllowedOrigins(hubOptions.allowedOrigins), remote);
+      : hubGatePolicy(hubAllowedOrigins(hubOptions.allowedOrigins), remote, allowedHosts);
+  const hostsWarning = policy && allowedHostsWarning(allowedHosts, authOn);
+  if (hostsWarning) console.warn(hostsWarning);
   const terminalsOn = terminalsEnabled(terminals, {
     originCheckOff: hubOptions.allowedOrigins === false,
     remote,
@@ -413,8 +426,17 @@ export function initPangularHub(options: PangularHubOptions = {}): PangularHub {
     originCheck: origins !== false,
     allowedOrigins: Array.isArray(origins) ? origins : [],
     customOrigins: !!origins && !Array.isArray(origins),
+    ...(policy?.allowedHosts === undefined ? {} : { allowedHosts: policy.allowedHosts }),
     // Without the origin check there is no gate, so other machines get answers too.
     network: remote || origins === false,
   };
-  return startPangularHub({ ...hubOptions, terminals: terminalsOn, security }, policy);
+  // The hub's transports check `Origin` again, without the `Host`. The gate
+  // already ran on every request, so they accept what it let through.
+  const hubOrigins = policy?.allowedHosts
+    ? { allowedOrigins: hubOriginRegistryFor(policy, true) }
+    : {};
+  return startPangularHub(
+    { ...hubOptions, ...hubOrigins, terminals: terminalsOn, security },
+    policy,
+  );
 }

@@ -325,14 +325,29 @@ An app created with `ng new --ssr=false` only runs `ng serve`. Mount the devtool
 
 Then load the overlay in `main.ts`, as in the [browser part](#browser-part) above, and run `ng serve`. It prints the panel URL next to the app URL, and the button appears on the page.
 
-The builder takes every option of the dev server it runs, such as `port`, `proxyConfig` and `ssl`, and that builder checks them and applies its defaults. It adds two options of its own:
+The builder takes every option of the dev server it runs, such as `port`, `proxyConfig` and `ssl`, and that builder checks them and applies its defaults. It adds three options of its own:
 
-| Option     | Default                                                                                              | What it does                                                                                              |
-| ---------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `devtools` | `true`                                                                                               | Mounts the hub. Set it to `false`, for example in a configuration, to serve the app without the devtools. |
-| `builder`  | `@angular/build:dev-server`, or `@angular-devkit/build-angular:dev-server` when only it is installed | The dev server to run. It is loaded from your workspace, so it is the version your app already uses.      |
+| Option           | Default                                                                                              | What it does                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `allowedOrigins` | none                                                                                                 | Other origins the hub trusts, such as a tunnel. The dev server never sees this option.                    |
+| `devtools`       | `true`                                                                                               | Mounts the hub. Set it to `false`, for example in a configuration, to serve the app without the devtools. |
+| `builder`        | `@angular/build:dev-server`, or `@angular-devkit/build-angular:dev-server` when only it is installed | The dev server to run. It is loaded from your workspace, so it is the version your app already uses.      |
 
-The hub runs with its defaults: the one-time code, the origin check, requests from this machine only, and server-sent events instead of a WebSocket. It is off when `NODE_ENV` is `production`. The builder needs an `application` or `browser-esbuild` build. The webpack `browser` build has a dev server that takes no middleware, so use the standalone CLI there.
+The hub runs with its defaults: the one-time code, the origin check, requests from this machine only, and server-sent events instead of a WebSocket. It also trusts the hosts in the dev server's `allowedHosts`, and `host` when it is a name such as `myapp.test`, as `Host` and as origin. It is off when `NODE_ENV` is `production`. The builder needs an `application` or `browser-esbuild` build. The webpack `browser` build has a dev server that takes no middleware, so use the standalone CLI there.
+
+If you open the app through another hostname that points to your machine, list it in `allowedHosts` (excerpt of the `serve` target):
+
+```json {4}
+{
+  "builder": "@pangular-inspector/devtools:dev-server",
+  "options": {
+    "allowedHosts": ["myapp.dev.example.test"],
+    "ssl": true
+  }
+}
+```
+
+Without it, the panel stays blank and `ng serve` prints `Refused a devtools request from https://myapp.dev.example.test:4200`.
 
 #### With the standalone CLI and a proxy
 
