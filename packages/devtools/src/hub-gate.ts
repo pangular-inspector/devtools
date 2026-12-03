@@ -244,6 +244,16 @@ function isAllowedRemoteHost(host: string | undefined, policy: HubOriginPolicy):
   return isAllowedHubHost(host, policy);
 }
 
+/**
+ * The host a request was sent to: `Host`, or `:authority` under HTTP/2, where
+ * a browser sends no `Host` (the Angular dev server with `--ssl`).
+ */
+function requestHost(req: IncomingMessage): string | undefined {
+  const headers = req.headers ?? {};
+  const authority = headers[':authority'];
+  return headers.host ?? (typeof authority === 'string' ? authority : undefined);
+}
+
 /** What the gate refused: an `Origin`, or the `Host` a request was sent to. */
 export type BlockedRequest = (value: string, kind?: 'origin' | 'host') => void;
 
@@ -255,7 +265,7 @@ export function isAllowedHubRequest(
   if (!isAllowedFetchSite(req)) return false;
   const local = isLoopback(req.socket?.remoteAddress);
   if (!local && !policy.remote) return isAllowedLanRequest(req, policy);
-  const host = req.headers?.host;
+  const host = requestHost(req);
   if (local && !isAllowedHubHost(host, policy) && !isEmulatorHost(host)) {
     if (host !== undefined) onBlocked?.(host, 'host');
     return false;
@@ -280,7 +290,7 @@ function isAllowedLanRequest(req: IncomingMessage, policy: HubOriginPolicy): boo
   if (!policy.lan || !policy.allowedOrigins?.length) return false;
   let origin = req.headers?.origin;
   if (origin === undefined) {
-    const host = req.headers?.host;
+    const host = requestHost(req);
     if (!host) return false;
     const secure = (req.socket as { encrypted?: boolean } | undefined)?.encrypted === true;
     // Only a plain host and port, then read like an allowedOrigins entry:

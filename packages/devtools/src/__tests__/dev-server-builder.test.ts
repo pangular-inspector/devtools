@@ -16,6 +16,7 @@ import {
   DEV_SERVERS,
   createDevServerBuilder,
   devServerArguments,
+  devServerHubOptions,
   devtoolsUrl,
   pickDevServer,
   type DevServerHost,
@@ -130,6 +131,33 @@ describe('the dev-server builder', () => {
     expect(hub.close).toHaveBeenCalledOnce();
   });
 
+  it('has the hub trust allowedOrigins, allowedHosts and a host name, and keeps allowedOrigins from the dev server', async () => {
+    const calls: Call[] = [];
+    const { devHost, startHub } = host({ '@angular/build': fakeDevServer(calls) });
+    const { output, run } = await serve(devHost, {
+      host: 'myapp.dev.example.test',
+      ssl: true,
+      allowedHosts: ['.example.test'],
+      allowedOrigins: ['https://tunnel.example/'],
+    });
+    expect(output.success).toBe(true);
+    expect(startHub).toHaveBeenCalledWith({
+      allowedOrigins: ['https://tunnel.example'],
+      allowedHosts: ['.example.test', 'myapp.dev.example.test'],
+    });
+    // The Angular dev server's own schema refuses options it does not know.
+    expect(calls[0]?.options).not.toHaveProperty('allowedOrigins');
+    expect(calls[0]?.options).toMatchObject({ allowedHosts: ['.example.test'] });
+    await run.stop();
+  });
+
+  it('starts the hub with its defaults on localhost', async () => {
+    const { devHost, startHub } = host({ '@angular/build': fakeDevServer([]) });
+    const { run } = await serve(devHost, {});
+    expect(startHub).toHaveBeenCalledWith({});
+    await run.stop();
+  });
+
   it('serves without the hub when devtools is false', async () => {
     const calls: Call[] = [];
     const { devHost, startHub } = host({ '@angular/build': fakeDevServer(calls) });
@@ -213,6 +241,26 @@ describe('pickDevServer', () => {
   });
 });
 
+describe('devServerHubOptions', () => {
+  it('skips loopback and wildcard hosts, and keeps allowedHosts: true', () => {
+    for (const host of ['localhost', '127.0.0.1', '::1', '0.0.0.0', '::', 'app.localhost']) {
+      expect(
+        devServerHubOptions(undefined, { host }, () => undefined),
+        host,
+      ).toEqual({});
+    }
+    expect(
+      devServerHubOptions(undefined, { host: 'myapp.test', allowedHosts: true }, () => undefined),
+    ).toEqual({ allowedHosts: true });
+  });
+
+  it('warns about an allowedOrigins entry that is not an origin', () => {
+    const warn = vi.fn();
+    expect(devServerHubOptions(['not a url'], {}, warn)).toEqual({});
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Ignoring allowedOrigins entry'));
+  });
+});
+
 describe('the builder schema', () => {
   it('takes every option of the @angular/build dev server, without its defaults', () => {
     for (const name of Object.keys(angularSchema.properties)) {
@@ -221,6 +269,8 @@ describe('the builder schema', () => {
     }
     expect(ownSchema.additionalProperties).toBe(true);
     expect(ownSchema.properties['devtools']?.default).toBe(true);
+    expect(ownSchema.properties).toHaveProperty('allowedOrigins');
+    expect(angularSchema.properties).not.toHaveProperty('allowedOrigins');
   });
 });
 
