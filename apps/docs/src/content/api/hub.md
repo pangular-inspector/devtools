@@ -196,6 +196,14 @@ type PangularHubOptions = Partial<Omit<InitHubOptions, 'devframes' | 'ui' | 'aut
      */
     allowLan?: boolean;
     /**
+     * Other names this machine answers to, such as `myapp.test` in
+     * `/etc/hosts`, read like Vite's `server.allowedHosts`: a name, or
+     * `.example.test` for the domain and its subdomains. The hub trusts each
+     * as `Host` and as the host of an `Origin`. `true` lets any `Host`
+     * through, but only a page on that same host as `Origin`.
+     */
+    allowedHosts?: string[] | true;
+    /**
      * Add a terminals dock that runs the project's own build and test
      * commands (its `build` and `test` scripts, or `ng build` and `ng test`).
      * Off by default. Only on in development, with the origin check on and
