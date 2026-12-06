@@ -369,7 +369,7 @@ importers:
         version: 1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(devframe@1.3.1)
       '@devframes/plugin-messages':
         specifier: ^1.3.1
-        version: 1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-messages--assets@1.3.1)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))
+        version: 1.4.0(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-messages--assets@1.3.1)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))
       '@devframes/plugin-messages--assets':
         specifier: ^1.3.1
         version: 1.3.1
@@ -1545,13 +1545,13 @@ packages:
   '@devframes/plugin-messages--assets@1.3.1':
     resolution: {integrity: sha512-jUsR2lV5yvixBlBNxwXceNTxd5x/58TprCi9mI5buO6Q0JfJTwkPNf0w5VkC/uiuWkWaJ7q3XY7CupTZQ5OyBA==}
 
-  '@devframes/plugin-messages@1.3.1':
-    resolution: {integrity: sha512-6OroOk9WbckYpuBpENW1psw1qHSxQ74fHuRiqj5CyworHfIb0+QAG8nImzZ1lomMo1X2zoTbSj6MqohkoEcgZA==}
+  '@devframes/plugin-messages@1.4.0':
+    resolution: {integrity: sha512-8cdGfrRQxvPE6W0IS05uUmxski7Zy7V7H0f5JybqDzdQ1B7nIyRTn+wn2VCvnRK+yOg8zp09a+iRi35rwBjKfw==}
     hasBin: true
     peerDependencies:
-      '@devframes/hub': 1.3.1
-      '@devframes/plugin-messages--assets': 1.3.1
-      devframe: 1.3.1
+      '@devframes/hub': 1.4.0
+      '@devframes/plugin-messages--assets': 1.4.0
+      devframe: 1.4.0
       vite: ^7.0.0 || ^8.0.0
     peerDependenciesMeta:
       '@devframes/plugin-messages--assets':
@@ -1575,10 +1575,10 @@ packages:
       vite:
         optional: true
 
-  '@devframes/service-open@1.3.1':
-    resolution: {integrity: sha512-sQEth4hVIa/BTakrhHrzyfO8p6Aa/j99taHd5+RDFyI6mwQmvd1YkPrLjbdowjAn7Ba8O02Pb/B8i54R1/IwSQ==}
+  '@devframes/service-open@1.4.0':
+    resolution: {integrity: sha512-i9NRR1O2vItRRjZC82sUZ0tL02lbEzPbvePnrqCg9vKTymP436Cvm4SlOI49Csjuf3A9ihDYAXQU5DNuvwy+nw==}
     peerDependencies:
-      devframe: 1.3.1
+      devframe: 1.4.0
 
   '@devframes/vite@1.3.1':
     resolution: {integrity: sha512-pkEnVUc8ZCkL41e215SWTiQAqtcywGJnQsa7jGvVtGmanWxg58AgCqxJJbE123fPXYFl66aVdvt6abzj0ZwuXw==}
@@ -9504,10 +9504,10 @@ snapshots:
 
   '@devframes/plugin-messages--assets@1.3.1': {}
 
-  '@devframes/plugin-messages@1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-messages--assets@1.3.1)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))':
+  '@devframes/plugin-messages@1.4.0(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-messages--assets@1.3.1)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))':
     dependencies:
       '@devframes/hub': 1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1)
-      '@devframes/service-open': 1.3.1(devframe@1.3.1)
+      '@devframes/service-open': 1.4.0(devframe@1.3.1)
       cac: 7.1.0
       devframe: 1.3.1(@devframes/agentic@1.4.0)(cac@7.1.0)(srvx@1.0.8)
     optionalDependencies:
@@ -9529,7 +9529,7 @@ snapshots:
       - '@devframes/hub'
       - '@devframes/hub-ui'
 
-  '@devframes/service-open@1.3.1(devframe@1.3.1)':
+  '@devframes/service-open@1.4.0(devframe@1.3.1)':
     dependencies:
       devframe: 1.3.1(@devframes/agentic@1.4.0)(cac@7.1.0)(srvx@1.0.8)
       pathe: 2.0.3
