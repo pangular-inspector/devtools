@@ -369,10 +369,10 @@ importers:
         version: 1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(devframe@1.3.1)
       '@devframes/plugin-messages':
         specifier: ^1.3.1
-        version: 1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-messages--assets@1.3.1)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))
+        version: 1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-messages--assets@1.4.0)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))
       '@devframes/plugin-messages--assets':
         specifier: ^1.3.1
-        version: 1.3.1
+        version: 1.4.0
       '@devframes/plugin-terminals':
         specifier: ^1.3.1
         version: 1.3.1(@devframes/hub-ui@1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(devframe@1.3.1))(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-terminals--assets@1.3.1)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))
@@ -1542,8 +1542,8 @@ packages:
       '@devframes/agentic':
         optional: true
 
-  '@devframes/plugin-messages--assets@1.3.1':
-    resolution: {integrity: sha512-jUsR2lV5yvixBlBNxwXceNTxd5x/58TprCi9mI5buO6Q0JfJTwkPNf0w5VkC/uiuWkWaJ7q3XY7CupTZQ5OyBA==}
+  '@devframes/plugin-messages--assets@1.4.0':
+    resolution: {integrity: sha512-wHGFGBrcjvXaG7Ink00PLQBJZ0nvwFrDzUES54JlM25Y4qtB9Y0+Fli6/XoKg3lrLPPX6O6hFFPvY9E9vzl72g==}
 
   '@devframes/plugin-messages@1.3.1':
     resolution: {integrity: sha512-6OroOk9WbckYpuBpENW1psw1qHSxQ74fHuRiqj5CyworHfIb0+QAG8nImzZ1lomMo1X2zoTbSj6MqohkoEcgZA==}
@@ -9502,16 +9502,16 @@ snapshots:
       - crossws
       - ocache
 
-  '@devframes/plugin-messages--assets@1.3.1': {}
+  '@devframes/plugin-messages--assets@1.4.0': {}
 
-  '@devframes/plugin-messages@1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-messages--assets@1.3.1)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))':
+  '@devframes/plugin-messages@1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-messages--assets@1.4.0)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))':
     dependencies:
       '@devframes/hub': 1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1)
       '@devframes/service-open': 1.3.1(devframe@1.3.1)
       cac: 7.1.0
       devframe: 1.3.1(@devframes/agentic@1.4.0)(cac@7.1.0)(srvx@1.0.8)
     optionalDependencies:
-      '@devframes/plugin-messages--assets': 1.3.1
+      '@devframes/plugin-messages--assets': 1.4.0
       vite: 8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0)
 
   '@devframes/plugin-terminals--assets@1.3.1': {}
