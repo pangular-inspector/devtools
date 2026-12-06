@@ -375,10 +375,10 @@ importers:
         version: 1.3.1
       '@devframes/plugin-terminals':
         specifier: ^1.3.1
-        version: 1.3.1(@devframes/hub-ui@1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(devframe@1.3.1))(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-terminals--assets@1.3.1)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))
+        version: 1.3.1(@devframes/hub-ui@1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(devframe@1.3.1))(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-terminals--assets@1.4.0)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))
       '@devframes/plugin-terminals--assets':
         specifier: ^1.3.1
-        version: 1.3.1
+        version: 1.4.0
       '@valibot/to-json-schema':
         specifier: ^1.8.0
         version: 1.8.0(valibot@1.5.0(typescript@6.0.3))
@@ -1559,8 +1559,8 @@ packages:
       vite:
         optional: true
 
-  '@devframes/plugin-terminals--assets@1.3.1':
-    resolution: {integrity: sha512-BYL+I175tWOQe5AAjrBk4T1RDLdsdPjQckPCpms5mc6x4fFacmNTn+Q33V0ofhSexi4JgnqNxXHQtiCD9mSS1g==}
+  '@devframes/plugin-terminals--assets@1.4.0':
+    resolution: {integrity: sha512-TKoboVDWwgvZkretkOyt/e4+eThphirSA1qRg0CtM4jlwhQwtkAKLcnksTGeATqeUxeRTjSiMw3uEBA/XCo+0A==}
 
   '@devframes/plugin-terminals@1.3.1':
     resolution: {integrity: sha512-nB+hrg1Vu9KVibEiMkCr72VQtApta/XXs1E+IJ9gR3BkAJ9vDmRKngtzlStrGtUXw/cVoiqUcT8GF58+JGl5Jw==}
@@ -9514,16 +9514,16 @@ snapshots:
       '@devframes/plugin-messages--assets': 1.3.1
       vite: 8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0)
 
-  '@devframes/plugin-terminals--assets@1.3.1': {}
+  '@devframes/plugin-terminals--assets@1.4.0': {}
 
-  '@devframes/plugin-terminals@1.3.1(@devframes/hub-ui@1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(devframe@1.3.1))(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-terminals--assets@1.3.1)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))':
+  '@devframes/plugin-terminals@1.3.1(@devframes/hub-ui@1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(devframe@1.3.1))(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(@devframes/plugin-terminals--assets@1.4.0)(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))':
     dependencies:
       '@devframes/vite': 1.3.1(@devframes/hub-ui@1.3.1(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(devframe@1.3.1))(@devframes/hub@1.3.1(@devframes/agentic@1.4.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.3.1))(devframe@1.3.1)(vite@8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0))
       cac: 7.1.0
       devframe: 1.3.1(@devframes/agentic@1.4.0)(cac@7.1.0)(srvx@1.0.8)
       zigpty: 0.2.1
     optionalDependencies:
-      '@devframes/plugin-terminals--assets': 1.3.1
+      '@devframes/plugin-terminals--assets': 1.4.0
       vite: 8.3.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.105.0)(terser@5.51.2)(yaml@2.9.0)
     transitivePeerDependencies:
       - '@devframes/hub'
