@@ -47,7 +47,7 @@ In detail, a request to the devtools must:
 
 A loopback origin means any port on a loopback host, so a page served by another dev server on this machine passes the origin check. It still needs the one-time code or a session token, which are on by default.
 
-The `Host` check stops DNS rebinding: a website that points its own name at `127.0.0.1` still sends that name as the `Host`. Clients that send neither `Origin` nor `Sec-Fetch-Site`, such as curl or a native app, are not browsers, so they pass the last check. A request without a `Host` header passes the `Host` check, since browsers always send one. The emulator addresses are IP literals, which DNS rebinding cannot send, and the emulator forwards them to your machine's loopback interface, so only the emulator can send them from a loopback address.
+The `Host` check stops DNS rebinding: a website that points its own name at `127.0.0.1` still sends that name as the `Host`. Clients that send neither `Origin` nor `Sec-Fetch-Site`, such as curl or a native app, are not browsers, so they pass the last check. Under HTTP/2, which the dev server uses with HTTPS, the check reads the `:authority` header instead. A request with neither passes the `Host` check, since browsers always send one. The emulator addresses are IP literals, which DNS rebinding cannot send, and the emulator forwards them to your machine's loopback interface, so only the emulator can send them from a loopback address.
 
 Other requests get `403` with the message "Pangular Inspector only answers requests from this machine." A request from another machine also gets the fix: set `allowLan: true` and list its origin in `allowedOrigins`. WebSocket upgrades follow the same rules.
 
@@ -113,6 +113,8 @@ Version 0.0.7 and earlier kept the tokens in `~/.devframes/devframe/auth.json` (
 | Request gate  | `allowLan`       | The same checks as the [Vite plugin](#vite-plugin): a loopback address, a loopback or allowed `Host`, and no cross-site request without `Origin`. `allowLan: true` also answers other machines. |
 | One-time code | `auth`           | The server prints a code. A browser can read data only after it exchanges that code.                                                                                                            |
 | Origin check  | `allowedOrigins` | Only loopback origins, the Pangular Inspector extension, or clients that send no `Origin`, can reach the hub. Pass a list to allow more origins.                                                |
+
+To open the app through another hostname that points to your machine, such as `myapp.test`, pass it in `allowedHosts`. The hub trusts it as `Host` and as origin, read like Vite's `server.allowedHosts`, and prints the same warning for `allowedHosts: true`.
 
 The request gate covers `nodeMiddleware`, `handler`, `handleUpgrade`, and the upgrades of a Node server passed to `attach(server)` or to the `server` option. A web request reaches `handler` without the address it came from, so `handler` applies the `Host`, `Origin` and `Sec-Fetch-Site` checks only. With `allowLan: true` and the one-time code on, a request from another machine passes when its `Origin` passes the origin check, or when it sends none, and when its `Host` is an IP address, a `.local` name or a host the origin check allows. A DNS rebinding name pointed at your network address is refused. `allowLan` needs the code: with `auth: false`, the hub ignores it and prints a warning. `allowedOrigins: false` turns the request gate off along with the origin check.
 
@@ -229,14 +231,14 @@ Agent tools and the panel don't report pages, so these rules don't apply to them
 
 The **Security** block on the [Dashboard](./inspectors/dashboard.md#security-block) shows how the running server lets clients in. The panel reads it with the `security-status` RPC, which answers trusted clients only: a panel or page that exchanged the one-time code, sent a trusted token or a pairing token, or any client while auth is off.
 
-| Row             | What it says                                                                                                           |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| One-time code   | On, with when the current code expires; off; or locked after too many wrong codes.                                     |
-| Trusted clients | How many session tokens the server trusts, and when the first and the last of them expire.                             |
-| Pairing tokens  | How many [pairing tokens](#pairing-tokens) the server accepts. Only shown when it accepts any.                         |
-| Reach           | This machine only, or other machines too (`allowLan`, `--host` with a network address, or no origin check).            |
-| Allowed origins | The origins allowed beyond this machine and the Chrome extension, at most 20, or **Any** when the origin check is off. |
-| Allowed hosts   | The `Host` names allowed beyond loopback, from Vite's `server.allowedHosts`. Only shown when there are any.            |
+| Row             | What it says                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| One-time code   | On, with when the current code expires; off; or locked after too many wrong codes.                                                                                       |
+| Trusted clients | How many session tokens the server trusts, and when the first and the last of them expire.                                                                               |
+| Pairing tokens  | How many [pairing tokens](#pairing-tokens) the server accepts. Only shown when it accepts any.                                                                           |
+| Reach           | This machine only, or other machines too (`allowLan`, `--host` with a network address, or no origin check).                                                              |
+| Allowed origins | The origins allowed beyond this machine and the Chrome extension, at most 20, or **Any** when the origin check is off.                                                   |
+| Allowed hosts   | The `Host` names allowed beyond loopback, from `allowedHosts` (Vite's `server.allowedHosts`, the hub option or the `dev-server` builder). Only shown when there are any. |
 
 The answer never holds a token, a pairing token or the one-time code. It holds counts, times and the origins and hosts from your own config, masked like other text. Agent tools can't read it. A static report built with `pangular build` has no server, so its Dashboard shows no **Security** block.
 

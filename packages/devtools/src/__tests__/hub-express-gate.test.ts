@@ -19,11 +19,12 @@ afterEach(async () => {
   delete (globalThis as { __PANGULAR_HUB__?: unknown }).__PANGULAR_HUB__;
 });
 
-async function expressLike() {
+async function expressLike(options: Parameters<typeof initPangularHub>[0] = {}) {
   const hub = initPangularHub({
     cwd: makeProject({ 'package.json': '{}' }),
     ws: false,
     auth: false,
+    ...options,
   });
   hubs.push(hub);
   await hub.ready;
@@ -36,9 +37,13 @@ async function expressLike() {
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
-  return (headers: Record<string, string>, path = '/__devframes/__connection.json') =>
+  return (
+    headers: Record<string, string>,
+    path = '/__devframes/__connection.json',
+    method = 'GET',
+  ) =>
     new Promise<number>((resolve, reject) => {
-      const req = request({ host: '127.0.0.1', port, path, headers }, (res) => {
+      const req = request({ host: '127.0.0.1', port, path, headers, method }, (res) => {
         res.resume();
         resolve(res.statusCode ?? 0);
       });
@@ -93,6 +98,27 @@ describe('the Express hub request gate', () => {
       }),
     ).toBe(403);
     expect(await get('http://localhost:4000/__devframes/__connection.json')).toBe(200);
+  });
+
+  it('trusts a custom hostname listed in allowedHosts, as Host and as Origin', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const page = {
+      host: 'myapp.dev.example.test:4200',
+      origin: 'https://myapp.dev.example.test:4200',
+    };
+    // The panel's SSE POST carries an Origin, which the hub's transport checks again.
+    const post = (get: Awaited<ReturnType<typeof expressLike>>) =>
+      get({ ...page, 'content-type': 'application/json' }, '/__devframes/__sse', 'POST');
+    const listed = await expressLike({ allowedHosts: ['.example.test'] });
+    expect(await listed(page)).toBe(200);
+    expect(await post(listed)).not.toBe(403);
+    expect(await listed({ ...page, origin: 'https://evil.example' })).toBe(403);
+    const byOrigin = await expressLike({ allowedOrigins: ['https://myapp.dev.example.test:4200'] });
+    expect(await byOrigin(page)).toBe(200);
+    expect(await post(byOrigin)).not.toBe(403);
+    const unlisted = await expressLike();
+    expect(await unlisted(page)).toBe(403);
+    expect(await post(unlisted)).toBe(403);
   });
 
   it('leaves routes outside the hub alone', async () => {

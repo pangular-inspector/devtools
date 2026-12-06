@@ -14,6 +14,7 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import type { BuilderContext, BuilderOutput } from '@angular-devkit/architect';
+import { normalizeAllowedOrigins } from '../../allowed-origins.ts';
 
 /** The builder's own options; every other option goes to the dev server it runs. */
 export interface DevServerOptions {
@@ -21,6 +22,8 @@ export interface DevServerOptions {
   builder?: string;
   /** Mount the hub. On by default. */
   devtools?: boolean;
+  /** Other origins the hub trusts, such as a tunnel. Not passed to the dev server. */
+  allowedOrigins?: string[];
   [option: string]: unknown;
 }
 
@@ -56,12 +59,18 @@ export interface DevServerHub {
   close(): Promise<void>;
 }
 
+/** What the hub trusts beyond this machine's loopback names. */
+export interface DevServerHubOptions {
+  allowedOrigins?: string[];
+  allowedHosts?: string[] | true;
+}
+
 /** What the builder loads, passed in by tests. */
 export interface DevServerHost {
   /** Loads a package from the workspace, or `undefined` when it is not installed. */
   load(name: string, workspaceRoot: string): unknown;
   /** Starts the hub (`initPangularHub` from `@pangular-inspector/devtools/hub`). */
-  startHub(): Promise<DevServerHub>;
+  startHub(options: DevServerHubOptions): Promise<DevServerHub>;
 }
 
 /** Loads `name` from this package's own location, then from the workspace root. */
@@ -80,16 +89,52 @@ function loadPackage(name: string, workspaceRoot: string): unknown {
 
 export const nodeDevServerHost: DevServerHost = {
   load: loadPackage,
-  startHub: async () => {
+  startHub: async (options) => {
     // The published hub entry, which loads the hub's server code on first use.
     const hub = (await import('@pangular-inspector/devtools/hub')) as {
-      initPangularHub(options: { ws: false }): DevServerHub;
+      initPangularHub(options: DevServerHubOptions & { ws: false }): DevServerHub;
     };
     // `ws: false`: the dev server hands out no upgrade hook, so the panel and
     // the overlay talk to the hub over server-sent events.
-    return hub.initPangularHub({ ws: false });
+    return hub.initPangularHub({ ws: false, ...options });
   },
 };
+
+/** A `host` that names this machine on every interface, or only on loopback. */
+const LOCAL_HOSTS =
+  /^(?:localhost|.*\.localhost|127(?:\.\d{1,3}){3}|::1|\[::1\]|0\.0\.0\.0|::|\[::\])$/i;
+
+/**
+ * What the hub trusts, from the serve options: `allowedOrigins`, the dev
+ * server's `allowedHosts`, and `host` when it is a name such as
+ * `myapp.test`, which Vite allows by itself too.
+ */
+export function devServerHubOptions(
+  allowedOrigins: unknown,
+  serveOptions: Record<string, unknown>,
+  warn: (message: string) => void,
+): DevServerHubOptions {
+  const origins = normalizeAllowedOrigins(
+    Array.isArray(allowedOrigins) ? allowedOrigins.filter((o) => typeof o === 'string') : [],
+    warn,
+  );
+  const { allowedHosts, host } = serveOptions;
+  let hosts: string[] | true | undefined;
+  if (allowedHosts === true) hosts = true;
+  else {
+    const listed = Array.isArray(allowedHosts)
+      ? allowedHosts.filter((entry): entry is string => typeof entry === 'string' && !!entry)
+      : [];
+    if (typeof host === 'string' && host && !LOCAL_HOSTS.test(host) && !listed.includes(host)) {
+      listed.push(host);
+    }
+    if (listed.length) hosts = listed;
+  }
+  return {
+    ...(origins.length ? { allowedOrigins: origins } : {}),
+    ...(hosts ? { allowedHosts: hosts } : {}),
+  };
+}
 
 /** The package of a builder name, such as `@angular/build` for `@angular/build:dev-server`. */
 function packageOf(builder: string): string {
@@ -178,7 +223,7 @@ export async function* runDevServer(
   context: BuilderContext,
   host: DevServerHost = nodeDevServerHost,
 ): AsyncIterable<BuilderOutput> {
-  const { builder, devtools = true, ...serveOptions } = options;
+  const { builder, devtools = true, allowedOrigins, ...serveOptions } = options;
   const picked = pickDevServer(builder, context.workspaceRoot, host);
   if ('error' in picked) {
     context.logger.error(picked.error);
@@ -190,7 +235,10 @@ export async function* runDevServer(
   const validated = await context.validateOptions(json, picked.name);
   let hub: DevServerHub | undefined;
   if (devtools) {
-    const started = await host.startHub();
+    const trusted = devServerHubOptions(allowedOrigins, validated, (message) =>
+      context.logger.warn(message),
+    );
+    const started = await host.startHub(trusted);
     // Off with NODE_ENV=production; the dev server then runs without it.
     if (started.enabled) hub = started;
     else await started.close();

@@ -70,6 +70,18 @@ describe('the Host check', () => {
     expect(status({ host: 'a.test', origin: 'https://b.test' }, policy)).toBe(403);
   });
 
+  it('reads the host from :authority under HTTP/2, where browsers send no Host', () => {
+    const page = 'https://myapp.dev.example.test:4200';
+    const h2 = (origin: string) => ({ ':authority': 'myapp.dev.example.test:4200', origin });
+    // allowedHosts: true lets a same-origin page in, as it does over HTTP/1.1.
+    expect(status(h2(page), { allowedHosts: true })).toBe('next');
+    expect(status(h2('https://evil.example'), { allowedHosts: true })).toBe(403);
+    // The Host check applies to :authority too, so a rebound name is refused.
+    expect(status({ ':authority': 'evil.test:4200' })).toBe(403);
+    expect(status(h2(page), { allowedHosts: ['myapp.dev.example.test'] })).toBe('next');
+    expect(status(h2(page))).toBe(403);
+  });
+
   it('refuses a Host header that is not a plain host and port', () => {
     expect(isAllowedHubHost('localhost@evil.test')).toBe(false);
     expect(isAllowedHubHost('localhost/evil')).toBe(false);
