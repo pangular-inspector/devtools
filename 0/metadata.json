@@ -1,0 +1,121 @@
+{
+  "cli_version": "0.13.2",
+  "checkpoint_id": "01M9EK9RJ16DG49WBYAWE5S65X",
+  "session_id": "a7a84220-1f26-421e-be61-a87d55fade31",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-09T23:47:57.442776Z",
+  "branch": "ci/extension-release",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    ".github/workflows/release-extension.yml"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "f2ce6f81650d",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 20,
+    "cache_creation_tokens": 18800,
+    "cache_read_tokens": 1355663,
+    "output_tokens": 7751,
+    "api_call_count": 9
+  },
+  "session_token_usage": {
+    "input_tokens": 117,
+    "cache_creation_tokens": 114872,
+    "cache_read_tokens": 6333490,
+    "output_tokens": 28856,
+    "api_call_count": 51,
+    "subagent_tokens": {
+      "input_tokens": 8,
+      "cache_creation_tokens": 27887,
+      "cache_read_tokens": 45130,
+      "output_tokens": 5792,
+      "api_call_count": 4
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 388,
+    "layers": {
+      "betterleaks": 5,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 389,
+      "key_context": 6,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_01Gr6FgmqjFGrFvMbXczeMAX",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "devtools-docs"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "e40dcf2e0e31",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 198,
+        "end": 199,
+        "entry_ids": [
+          "402b3ce2-0456-4d13-9a5a-878d0ef4886b"
+        ],
+        "tool_use_id": "toolu_01Gr6FgmqjFGrFvMbXczeMAX"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01Gr6FgmqjFGrFvMbXczeMAX"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: devtools-docs",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01WWyZ4q5wNCQRD1ooLLdzsq",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "devtools-commit"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "e40dcf2e0e31",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 291,
+        "end": 292,
+        "entry_ids": [
+          "b461bacc-d36f-4e44-84fa-47ffe67384d2"
+        ],
+        "tool_use_id": "toolu_01WWyZ4q5wNCQRD1ooLLdzsq"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01WWyZ4q5wNCQRD1ooLLdzsq"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: devtools-commit",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 3
+  }
+}
