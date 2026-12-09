@@ -1,0 +1,203 @@
+name: Release the Chrome extension
+
+# Run by hand from the Actions tab, on main, once CI is green there. See
+# apps/docs/src/content/contributing/publishing.md#release-the-chrome-extension.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'An exact version (0.1.0), or a bump: patch or minor'
+        required: true
+        default: patch
+      submit:
+        description: 'Submit the upload for review. Off leaves it as a draft in the Developer Dashboard.'
+        type: boolean
+        default: true
+
+# One release at a time: two would race for the same version.
+concurrency:
+  group: release-extension
+  cancel-in-progress: false
+
+permissions:
+  # The version commit, the tag and the GitHub release.
+  contents: write
+
+env:
+  # The ID the `key` in extension/manifest.json gives the extension, and its store item ID.
+  ITEM_ID: dcogniffeelebaolkkfbopmjcblhblfk
+
+jobs:
+  # The same gate as every push to main, on exactly the commit being released. It also fails when
+  # the committed extension/ui is stale.
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      actions: read
+
+  release:
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          # Install scripts run here, so no token is left in .git/config. The push step
+          # authenticates on its own.
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Version
+        id: version
+        env:
+          INPUT: ${{ inputs.version }}
+        run: |
+          if [[ ! "$INPUT" =~ ^(patch|minor|[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "::error::version must be patch, minor or an exact x.y.z, not '$INPUT'"
+            exit 1
+          fi
+          file=extension/manifest.json
+          IFS=. read -r major minor patch <<< "$(node -p "require('./$file').version")"
+          case "$INPUT" in
+            patch) version="$major.$minor.$((patch + 1))" ;;
+            minor) version="$major.$((minor + 1)).0" ;;
+            # The same version as now is allowed: running again with the exact version of a
+            # release that failed part way through finishes it.
+            *) version="$INPUT" ;;
+          esac
+          # Only the version line changes, so the rest of the manifest keeps its layout.
+          sed -i -E "s/^(  \"version\": )\"[^\"]+\"/\1\"$version\"/" "$file"
+          test "$(node -p "require('./$file').version")" = "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # Rebuilds extension/ui from app and zips extension/ without its `key`, which the store
+      # refuses. CI has just checked that the committed extension/ui matches the build.
+      - name: Build the zip
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          pnpm extension:zip
+          zipped=$(unzip -p dist/pangular-inspector-extension.zip manifest.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+          test "$zipped" = "$VERSION"
+          if [ -n "$(git status --porcelain -- extension/ui)" ]; then
+            echo "::error::extension/ui changed when it was rebuilt. Run 'pnpm extension:build' and commit the result."
+            exit 1
+          fi
+
+      - name: Get a Chrome Web Store token
+        id: token
+        env:
+          CLIENT_ID: ${{ secrets.CHROME_WEB_STORE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CHROME_WEB_STORE_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CHROME_WEB_STORE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$CLIENT_ID" ] || [ -z "$CLIENT_SECRET" ] || [ -z "$REFRESH_TOKEN" ] || [ -z "${{ vars.CHROME_WEB_STORE_PUBLISHER_ID }}" ]; then
+            echo "::error::Set the CHROME_WEB_STORE_* secrets and the CHROME_WEB_STORE_PUBLISHER_ID variable first."
+            exit 1
+          fi
+          token=$(curl -sSf https://oauth2.googleapis.com/token \
+            --data-urlencode "client_id=$CLIENT_ID" \
+            --data-urlencode "client_secret=$CLIENT_SECRET" \
+            --data-urlencode "refresh_token=$REFRESH_TOKEN" \
+            --data-urlencode grant_type=refresh_token | jq -r .access_token)
+          test -n "$token" && test "$token" != null
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Upload and submit
+        env:
+          TOKEN: ${{ steps.token.outputs.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          SUBMIT: ${{ inputs.submit }}
+          ITEM: https://chromewebstore.googleapis.com/v2/publishers/${{ vars.CHROME_WEB_STORE_PUBLISHER_ID }}/items/${{ env.ITEM_ID }}
+          UPLOAD: https://chromewebstore.googleapis.com/upload/v2/publishers/${{ vars.CHROME_WEB_STORE_PUBLISHER_ID }}/items/${{ env.ITEM_ID }}
+        run: |
+          api() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@"; }
+          status=$(api "$ITEM:fetchStatus")
+          echo "$status" | jq '{published: .publishedItemRevisionStatus, submitted: .submittedItemRevisionStatus}'
+          # Already submitted or live means an earlier run got this far: skip it, so running again
+          # with the same exact version finishes a release that failed part way through.
+          if echo "$status" | jq -e --arg v "$VERSION" '[.publishedItemRevisionStatus, .submittedItemRevisionStatus]
+              | map(select(. != null) | .distributionChannels[]?.crxVersion) | index($v)' > /dev/null; then
+            echo "$VERSION is already submitted or published"
+            exit 0
+          fi
+
+          state=$(api -X POST -T dist/pangular-inspector-extension.zip "$UPLOAD:upload" | tee /dev/stderr | jq -r .uploadState)
+          for attempt in $(seq 1 30); do
+            [ "$state" != IN_PROGRESS ] && break
+            sleep 10
+            state=$(api "$ITEM:fetchStatus" | jq -r .lastAsyncUploadState)
+          done
+          if [ "$state" != SUCCEEDED ]; then
+            echo "::error::The upload ended in state $state."
+            exit 1
+          fi
+
+          if [ "$SUBMIT" = true ]; then
+            api -X POST -H 'Content-Type: application/json' -d '{"publishType": "DEFAULT_PUBLISH"}' "$ITEM:publish" | jq .
+          else
+            echo "Uploaded $VERSION as a draft. Submit it from the Developer Dashboard."
+          fi
+
+      - name: Tag the release and push the version commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          tag="extension@$VERSION"
+          if ! git diff --quiet -- extension/manifest.json; then
+            git commit -m "chore(release): extension $VERSION" -- extension/manifest.json
+          fi
+          # The tag marks the exact source that was zipped and uploaded.
+          released=$(git rev-parse HEAD)
+          existing=$(git ls-remote origin "refs/tags/$tag^{}" | cut -f1)
+          if [ -z "$existing" ]; then
+            existing=$(git ls-remote origin "refs/tags/$tag" | cut -f1)
+          fi
+          if [ -z "$existing" ]; then
+            git tag -a "$tag" -m "$tag" "$released"
+            git push origin "refs/tags/$tag"
+          elif [ "$existing" = "$released" ]; then
+            echo "$tag already points at $released"
+          else
+            # A tag is never moved: a rerun after a partial release leaves the first one alone.
+            echo "::warning::$tag already exists at $existing, not at $released. It is left as it is."
+          fi
+          # Main gets the version commit, replayed on top of anything that merged meanwhile. A
+          # rebase conflict fails the step rather than guessing.
+          if [ "$released" != "$GITHUB_SHA" ]; then
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort
+                exit 1
+              fi
+              if git push origin HEAD:main; then break; fi
+              if [ "$attempt" = 3 ]; then exit 1; fi
+            done
+          fi
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="extension@$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "release $tag already exists"
+          else
+            zip="dist/pangular-inspector-extension-$VERSION.zip"
+            cp dist/pangular-inspector-extension.zip "$zip"
+            # Not the latest release: that stays the npm package's.
+            gh release create "$tag" "$zip" --title "Chrome extension $VERSION" --latest=false \
+              --notes "Version $VERSION of the Chrome extension, as uploaded to the Chrome Web Store. It can take a few days to pass review."
+          fi

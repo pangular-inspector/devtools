@@ -1,10 +1,10 @@
 ---
 title: Publishing
-description: Release the npm package from GitHub Actions, check it from a local registry, and ship the Chrome extension with a fresh UI.
+description: Release the npm package from GitHub Actions, check it from a local registry, and release the Chrome extension to the Chrome Web Store.
 ---
 
 <ngmd-hero title="Publishing" gradient>
-  One npm package and one Chrome extension, each with its own version. The package releases from a workflow; the extension ships by hand.
+  One npm package and one Chrome extension, each with its own version. Each releases from its own workflow.
 </ngmd-hero>
 
 # Publishing
@@ -114,14 +114,50 @@ The Angular peer range has an upper bound, `>=12.2.0 <23.0.0`, because the overl
 
 ## Release the Chrome extension
 
-The extension has its own version, in `extension/manifest.json`. It does not follow the npm package version.
+The extension has its own version, in `extension/manifest.json`. It does not follow the npm package version. The **Release the Chrome extension** workflow (`.github/workflows/release-extension.yml`) uploads it to the Chrome Web Store from `main` and submits it for review. It runs by hand from the Actions tab.
 
-1. Bump `version` in `extension/manifest.json`.
-2. Run `pnpm extension:zip`. It rebuilds `extension/ui` first.
-3. Commit `extension/ui` and the manifest.
-4. Upload `dist/pangular-inspector-extension.zip`.
+### Set up the store once
 
-See [Build the extension](./chrome-extension.md) for the upload steps.
+The workflow updates the existing store item `dcogniffeelebaolkkfbopmjcblhblfk` through the Chrome Web Store API v2. The first upload of a new item needs `key.pem`, so make it by hand, as in [Build the extension](./chrome-extension.md#package-for-the-chrome-web-store).
+
+<ngmd-workflow>
+  <ngmd-step title="Create an OAuth client">
+    In a Google Cloud project, enable the <strong>Chrome Web Store API</strong>, set up the OAuth consent screen, and create an OAuth client ID of type <strong>Desktop app</strong>.
+  </ngmd-step>
+  <ngmd-step title="Get a refresh token">
+    With the Google account that owns the store item, authorize that client for the scope <code>https://www.googleapis.com/auth/chromewebstore</code> and keep the refresh token it returns. The account needs 2-step verification.
+  </ngmd-step>
+  <ngmd-step title="Add the secrets and the variable">
+    In the repository settings, add the secrets <code>CHROME_WEB_STORE_CLIENT_ID</code>, <code>CHROME_WEB_STORE_CLIENT_SECRET</code> and <code>CHROME_WEB_STORE_REFRESH_TOKEN</code>, and the variable <code>CHROME_WEB_STORE_PUBLISHER_ID</code>, from <strong>Publisher &gt; Settings</strong> in the Chrome Developer Dashboard.
+  </ngmd-step>
+</ngmd-workflow>
+
+The workflow pushes to `main` with the default `GITHUB_TOKEN`, like the npm release, so it needs the same workflow permissions.
+
+### Each extension release
+
+1. If `app/` changed, run `pnpm extension:build` in a pull request and commit `extension/ui`. The workflow fails when it is stale.
+2. Once that is merged and CI is green on `main`, run **Release the Chrome extension** on `main`. Its inputs:
+
+| Input     | Value                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| `version` | An exact version (`0.1.0`), or `patch`, or `minor`. It defaults to `patch`.                                         |
+| `submit`  | On by default: the upload goes to review and is published once approved. Off leaves it as a draft in the dashboard. |
+
+The workflow then runs these steps:
+
+| Step              | What happens                                                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI                | Runs `ci.yml` on the commit being released, including the check that `extension/ui` is current.                                                            |
+| Version           | Sets `version` in `extension/manifest.json`.                                                                                                               |
+| Build the zip     | `pnpm extension:zip` writes `dist/pangular-inspector-extension.zip` without the manifest `key`.                                                            |
+| Upload and submit | Uploads the zip to the store item and submits it for review. It skips both when the store already has that version submitted or published.                 |
+| Tag and push      | Tags the commit `extension@<version>`, and never moves an existing tag. When the version changed, commits `chore(release): extension <version>` to `main`. |
+| GitHub release    | Creates a release for the tag with the zip attached. It is not marked as the latest release, which stays the npm package's.                                |
+
+If the workflow fails after the upload, run it again with the same exact version, not a bump: it skips the upload and finishes the rest. Review takes from a few hours to a few days. Follow it in the Chrome Developer Dashboard.
+
+To release by hand instead, bump `version` in `extension/manifest.json`, run `pnpm extension:zip`, commit the manifest and `extension/ui`, and upload the zip as in [Build the extension](./chrome-extension.md#upload).
 
 ## Where to next
 

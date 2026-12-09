@@ -122,6 +122,8 @@ The key goes into the zip as `key.pem`, and the script stops if it doesn't match
 
 ### Upload
 
+Updates to the store item normally go through the release workflow in [Publishing](./publishing.md#release-the-chrome-extension). Upload by hand for a new store item, or when the workflow can't run:
+
 1. Bump `version` in `extension/manifest.json`.
 2. Go to the <a href="https://chrome.google.com/webstore/devconsole" target="_blank" rel="noopener noreferrer">Chrome Developer Dashboard</a>.
 3. Click **New item** (or open the existing item) and upload the zip. For **New item**, build the zip with `PANGULAR_EXTENSION_KEY` set, as above.
