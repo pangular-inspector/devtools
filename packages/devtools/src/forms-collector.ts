@@ -316,8 +316,11 @@ export function attachForms(
     }
     if (event.type === 'status') {
       const next = event.detail?.split('→').pop()?.trim();
-      if (next === 'PENDING') pendingStarted.set(key, event.timestamp);
-      else if (pendingStarted.has(key)) {
+      // The first PENDING starts the clock. A push while it runs diffs PENDING again, stamped with
+      // the push's time, and must not restart it.
+      if (next === 'PENDING') {
+        if (!pendingStarted.has(key)) pendingStarted.set(key, event.timestamp);
+      } else if (pendingStarted.has(key)) {
         event.ms = event.timestamp - pendingStarted.get(key)!;
         pendingStarted.delete(key);
       }
@@ -361,7 +364,7 @@ export function attachForms(
   }
 
   function forgetKeys(formId: string) {
-    for (const map of [lastStatus, lastValue, pendingSince]) {
+    for (const map of [lastStatus, lastValue, pendingSince, pendingStarted]) {
       for (const key of map.keys()) {
         if (key.startsWith(`${formId}:`)) map.delete(key);
       }

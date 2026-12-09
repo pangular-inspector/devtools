@@ -397,6 +397,9 @@ describe('forms collector', () => {
     }
     checkAvailability();
     email.updateValueAndValidity();
+    // A push while the validator runs diffs PENDING again. The time still counts from the start.
+    await tick(15);
+    await h.collector.push();
     await tick(200);
     const events = h.lastEvents();
     const value = events.find((e) => e.type === 'value' && e.detail === '"kam@example.com"');
