@@ -155,7 +155,16 @@ The workflow then runs these steps:
 | Tag and push      | Tags the commit `extension@<version>`, and never moves an existing tag. When the version changed, commits `chore(release): extension <version>` to `main`. |
 | GitHub release    | Creates a release for the tag with the zip attached. It is not marked as the latest release, which stays the npm package's.                                |
 
-If the workflow fails after the upload, run it again with the same exact version, not a bump: it skips the upload and finishes the rest. Review takes from a few hours to a few days. Follow it in the Chrome Developer Dashboard.
+If the workflow fails part way through, run it again with the same exact version, not a bump. What the rerun does depends on how far the first run got:
+
+| First run got as far as                   | The rerun                                                                                                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Before the upload                         | Runs every step again.                                                                                                                                                                |
+| An upload left as a draft (submit failed) | Uploads again, because the store reports no version for a draft. To skip that, submit the draft from the Chrome Developer Dashboard first; the rerun then sees the submitted version. |
+| A submitted or published version          | Skips the upload and submit, and finishes the rest.                                                                                                                                   |
+| The `extension@<version>` tag             | Builds from the tagged commit instead of `main`, so the GitHub release asset matches the tagged source and the upload. A version commit already on `main` isn't pushed again.         |
+
+Review takes from a few hours to a few days. Follow it in the Chrome Developer Dashboard.
 
 To release by hand instead, bump `version` in `extension/manifest.json`, run `pnpm extension:zip`, commit the manifest and `extension/ui`, and upload the zip as in [Build the extension](./chrome-extension.md#upload).
 

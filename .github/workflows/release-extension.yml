@@ -50,8 +50,7 @@ jobs:
           # authenticates on its own.
           persist-credentials: false
 
-      - uses: ./.github/actions/setup
-
+      # Before the setup, so a rerun installs the dependencies of the source it builds.
       - name: Version
         id: version
         env:
@@ -62,7 +61,7 @@ jobs:
             exit 1
           fi
           file=extension/manifest.json
-          IFS=. read -r major minor patch <<< "$(node -p "require('./$file').version")"
+          IFS=. read -r major minor patch <<< "$(jq -r .version "$file")"
           case "$INPUT" in
             patch) version="$major.$minor.$((patch + 1))" ;;
             minor) version="$major.$((minor + 1)).0" ;;
@@ -70,13 +69,25 @@ jobs:
             # release that failed part way through finishes it.
             *) version="$INPUT" ;;
           esac
+          # A tag for this version means an earlier run got as far as tagging. Build from that
+          # tag, so the store upload and the GitHub release asset match the tagged source, not
+          # whatever merged into main since.
+          tag="extension@$version"
+          if git fetch --no-tags origin "refs/tags/$tag:refs/tags/$tag" 2> /dev/null; then
+            git checkout --detach "refs/tags/$tag"
+            test "$(jq -r .version "$file")" = "$version"
+            echo "::notice::$tag exists, so this run builds its source and finishes that release."
+          fi
           # Only the version line changes, so the rest of the manifest keeps its layout.
           sed -i -E "s/^(  \"version\": )\"[^\"]+\"/\1\"$version\"/" "$file"
-          test "$(node -p "require('./$file').version")" = "$version"
+          test "$(jq -r .version "$file")" = "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      - uses: ./.github/actions/setup
+
       # Rebuilds extension/ui from app and zips extension/ without its `key`, which the store
-      # refuses. CI has just checked that the committed extension/ui matches the build.
+      # refuses. The check below fails when the committed extension/ui doesn't match the build,
+      # on a rerun's tagged source as well.
       - name: Build the zip
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -172,8 +183,9 @@ jobs:
             # A tag is never moved: a rerun after a partial release leaves the first one alone.
             echo "::warning::$tag already exists at $existing, not at $released. It is left as it is."
           fi
-          # Main gets the version commit, replayed on top of anything that merged meanwhile. A
-          # rebase conflict fails the step rather than guessing.
+          # Main gets the version commit, replayed on top of anything that merged meanwhile. On a
+          # rerun from the tag, a version commit that already reached main drops out of the rebase,
+          # and the push changes nothing. A rebase conflict fails the step rather than guessing.
           if [ "$released" != "$GITHUB_SHA" ]; then
             for attempt in 1 2 3; do
               git fetch origin main
