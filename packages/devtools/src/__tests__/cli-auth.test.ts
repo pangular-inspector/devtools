@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connectDevframe } from 'devframe/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +15,17 @@ import { cliMcpSetting } from '../cli.ts';
 function expectPrivate(path: string, mode: number) {
   const actual = statSync(path).mode & 0o777;
   if (process.platform !== 'win32') expect(actual).toBe(mode);
+}
+
+/** Every `auth.json` under `home` with its contents, and the server's last output, for a failure. */
+function authReport(home: string, stdout: string): string {
+  const files = (readdirSync(home, { recursive: true }) as string[])
+    .filter((path) => basename(path) === 'auth.json')
+    .map((path) => `${path}: ${readFileSync(join(home, path), 'utf8').slice(0, 500)}`);
+  return [
+    `auth.json files under the test home:\n${files.join('\n') || '(none)'}`,
+    `server output (last 2000 characters):\n${stdout.slice(-2000)}`,
+  ].join('\n');
 }
 
 const BIN = fileURLToPath(new URL('../../bin.mjs', import.meta.url));
@@ -130,13 +141,18 @@ describe('pangular dev access', () => {
     // later, so wait for the token itself. Only on POSIX does the mode check also wait for it.
     // A slow Windows runner can take more than 3 s to write it; the wait ends as soon as it is there.
     const file = join(dir, 'auth.json');
-    await vi.waitFor(
-      () => {
-        expect(Object.keys(JSON.parse(readFileSync(file, 'utf8')).trusted)).toHaveLength(1);
-        expectPrivate(file, 0o600);
-      },
-      { timeout: 15_000 },
-    );
+    try {
+      await vi.waitFor(
+        () => {
+          expect(Object.keys(JSON.parse(readFileSync(file, 'utf8')).trusted)).toHaveLength(1);
+          expectPrivate(file, 0o600);
+        },
+        { timeout: 15_000 },
+      );
+    } catch (error) {
+      // Rare and not reproduced: say where the token went, if anywhere.
+      throw new Error(`${String(error)}\n${authReport(home, out())}`, { cause: error });
+    }
     expectPrivate(dir, 0o700);
   }, 40_000);
 });
