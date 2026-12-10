@@ -28,31 +28,23 @@ env:
   ITEM_ID: dcogniffeelebaolkkfbopmjcblhblfk
 
 jobs:
-  # The same gate as every push to main, on exactly the commit being released. It also fails when
-  # the committed extension/ui is stale.
-  ci:
-    if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
-      actions: read
-
-  release:
-    needs: ci
+  # Picks the version and the commit to release, so CI and the release check the same source.
+  source:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      sha: ${{ steps.resolve.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-          # Install scripts run here, so no token is left in .git/config. The push step
-          # authenticates on its own.
           persist-credentials: false
 
-      # Before the setup, so a rerun installs the dependencies of the source it builds.
-      - name: Version
-        id: version
+      - name: Resolve the version and the source
+        id: resolve
         env:
           INPUT: ${{ inputs.version }}
         run: |
@@ -69,19 +61,54 @@ jobs:
             # release that failed part way through finishes it.
             *) version="$INPUT" ;;
           esac
-          # A tag for this version means an earlier run got as far as tagging. Build from that
-          # tag, so the store upload and the GitHub release asset match the tagged source, not
-          # whatever merged into main since.
+          # A tag for this version means an earlier run got as far as tagging. Release from that
+          # tag, so CI, the store upload and the GitHub release asset all use the tagged source,
+          # not whatever merged into main since.
           tag="extension@$version"
-          if git fetch --no-tags origin "refs/tags/$tag:refs/tags/$tag" 2> /dev/null; then
-            git checkout --detach "refs/tags/$tag"
-            test "$(jq -r .version "$file")" = "$version"
-            echo "::notice::$tag exists, so this run builds its source and finishes that release."
+          sha="$GITHUB_SHA"
+          if git fetch --no-tags --depth=1 origin "refs/tags/$tag:refs/tags/$tag" 2> /dev/null; then
+            sha=$(git rev-parse "refs/tags/$tag^{commit}")
+            test "$(git show "$sha:$file" | jq -r .version)" = "$version"
+            echo "::notice::$tag exists, so this run releases its commit $sha and finishes that release."
           fi
-          # Only the version line changes, so the rest of the manifest keeps its layout.
-          sed -i -E "s/^(  \"version\": )\"[^\"]+\"/\1\"$version\"/" "$file"
-          test "$(jq -r .version "$file")" = "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  # The same gate as every push to main, on exactly the commit being released. It also fails when
+  # the committed extension/ui is stale.
+  ci:
+    needs: source
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.source.outputs.sha }}
+    permissions:
+      contents: read
+      actions: read
+
+  release:
+    needs: [source, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          fetch-depth: 0
+          # Install scripts run here, so no token is left in .git/config. The push step
+          # authenticates on its own.
+          persist-credentials: false
+
+      - name: Version
+        id: version
+        env:
+          VERSION: ${{ needs.source.outputs.version }}
+        run: |
+          file=extension/manifest.json
+          # Only the version line changes, so the rest of the manifest keeps its layout. On a
+          # rerun from the tag, the version is already set.
+          sed -i -E "s/^(  \"version\": )\"[^\"]+\"/\1\"$VERSION\"/" "$file"
+          test "$(jq -r .version "$file")" = "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/setup
 

@@ -125,7 +125,7 @@ The workflow updates the existing store item `dcogniffeelebaolkkfbopmjcblhblfk` 
     In a Google Cloud project, enable the <strong>Chrome Web Store API</strong>, set up the OAuth consent screen, and create an OAuth client ID of type <strong>Desktop app</strong>.
   </ngmd-step>
   <ngmd-step title="Get a refresh token">
-    With the Google account that owns the store item, authorize that client for the scope <code>https://www.googleapis.com/auth/chromewebstore</code> and keep the refresh token it returns. The account needs 2-step verification.
+    With the Google account that owns the store item, authorize that client for the scope <code>https://www.googleapis.com/auth/chromewebstore</code>, as in <a href="./publishing.md#get-the-refresh-token">Get the refresh token</a>. The account needs 2-step verification.
   </ngmd-step>
   <ngmd-step title="Add the secrets and the variable">
     In the repository settings, add the secrets <code>CHROME_WEB_STORE_CLIENT_ID</code>, <code>CHROME_WEB_STORE_CLIENT_SECRET</code> and <code>CHROME_WEB_STORE_REFRESH_TOKEN</code>, and the variable <code>CHROME_WEB_STORE_PUBLISHER_ID</code>, from <strong>Publisher &gt; Settings</strong> in the Chrome Developer Dashboard.
@@ -133,6 +133,25 @@ The workflow updates the existing store item `dcogniffeelebaolkkfbopmjcblhblfk` 
 </ngmd-workflow>
 
 The workflow pushes to `main` with the default `GITHUB_TOKEN`, like the npm release, so it needs the same workflow permissions.
+
+### Get the refresh token
+
+1. Signed in as the account that owns the store item, open this address in a browser, with your client ID in place of `CLIENT_ID`:
+
+   ```text
+   https://accounts.google.com/o/oauth2/auth?response_type=code&access_type=offline&prompt=consent&scope=https://www.googleapis.com/auth/chromewebstore&redirect_uri=http://localhost&client_id=CLIENT_ID
+   ```
+
+2. Approve the access. The browser then opens `http://localhost/?code=...`, which doesn't load. Copy the `code` value from the address bar.
+3. Exchange the code for tokens. The `refresh_token` field of the answer is the `CHROME_WEB_STORE_REFRESH_TOKEN` secret:
+
+   ```bash
+   curl https://oauth2.googleapis.com/token \
+     -d client_id=CLIENT_ID -d client_secret=CLIENT_SECRET \
+     -d code=CODE -d grant_type=authorization_code -d redirect_uri=http://localhost
+   ```
+
+The code works once and expires in minutes, so run the exchange right away. If the OAuth consent screen is in testing, Google expires the refresh token after 7 days, so publish the consent screen before you rely on it.
 
 ### Each extension release
 
@@ -146,23 +165,23 @@ The workflow pushes to `main` with the default `GITHUB_TOKEN`, like the npm rele
 
 The workflow then runs these steps:
 
-| Step              | What happens                                                                                                                                               |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CI                | Runs `ci.yml` on the commit being released, including the check that `extension/ui` is current.                                                            |
-| Version           | Sets `version` in `extension/manifest.json`.                                                                                                               |
-| Build the zip     | `pnpm extension:zip` writes `dist/pangular-inspector-extension.zip` without the manifest `key`.                                                            |
-| Upload and submit | Uploads the zip to the store item and submits it for review. It skips both when the store already has that version submitted or published.                 |
-| Tag and push      | Tags the commit `extension@<version>`, and never moves an existing tag. When the version changed, commits `chore(release): extension <version>` to `main`. |
-| GitHub release    | Creates a release for the tag with the zip attached. It is not marked as the latest release, which stays the npm package's.                                |
+| Step              | What happens                                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI                | Runs `ci.yml` on the commit being released, including the check that `extension/ui` is current. That is the dispatch commit, or on a rerun the tagged commit. |
+| Version           | Sets `version` in `extension/manifest.json`.                                                                                                                  |
+| Build the zip     | `pnpm extension:zip` writes `dist/pangular-inspector-extension.zip` without the manifest `key`.                                                               |
+| Upload and submit | Uploads the zip to the store item and submits it for review. It skips both when the store already has that version submitted or published.                    |
+| Tag and push      | Tags the commit `extension@<version>`, and never moves an existing tag. When the version changed, commits `chore(release): extension <version>` to `main`.    |
+| GitHub release    | Creates a release for the tag with the zip attached. It is not marked as the latest release, which stays the npm package's.                                   |
 
 If the workflow fails part way through, run it again with the same exact version, not a bump. What the rerun does depends on how far the first run got:
 
-| First run got as far as                   | The rerun                                                                                                                                                                             |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Before the upload                         | Runs every step again.                                                                                                                                                                |
-| An upload left as a draft (submit failed) | Uploads again, because the store reports no version for a draft. To skip that, submit the draft from the Chrome Developer Dashboard first; the rerun then sees the submitted version. |
-| A submitted or published version          | Skips the upload and submit, and finishes the rest.                                                                                                                                   |
-| The `extension@<version>` tag             | Builds from the tagged commit instead of `main`, so the GitHub release asset matches the tagged source and the upload. A version commit already on `main` isn't pushed again.         |
+| First run got as far as                   | The rerun                                                                                                                                                                                       |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Before the upload                         | Runs every step again.                                                                                                                                                                          |
+| An upload left as a draft (submit failed) | Uploads again, because the store reports no version for a draft. To skip that, submit the draft from the Chrome Developer Dashboard first; the rerun then sees the submitted version.           |
+| A submitted or published version          | Skips the upload and submit, and finishes the rest.                                                                                                                                             |
+| The `extension@<version>` tag             | Runs CI on the tagged commit and builds from it instead of `main`, so the GitHub release asset matches the tagged source and the upload. A version commit already on `main` isn't pushed again. |
 
 Review takes from a few hours to a few days. Follow it in the Chrome Developer Dashboard.
 
