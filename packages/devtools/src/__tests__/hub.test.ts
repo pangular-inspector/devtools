@@ -249,6 +249,7 @@ describe('Pangular Inspector hub', () => {
 });
 
 const PANGULAR_EXTENSION = 'chrome-extension://dcogniffeelebaolkkfbopmjcblhblfk';
+const STORE_EXTENSION = 'chrome-extension://enammljejjlhjlnboaakcfcnnnplkafb';
 const EXTENSION = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
 const OTHER_EXTENSION = 'chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba';
 
@@ -398,6 +399,7 @@ describe('Pangular Inspector hub origins', () => {
       'http://127.0.0.1:4200',
       'http://[::1]:3000',
       PANGULAR_EXTENSION,
+      STORE_EXTENSION,
     ]) {
       expect(hubDefaultOrigins.isAllowed(origin)).toBe(true);
     }
@@ -417,6 +419,7 @@ describe('Pangular Inspector hub origins', () => {
 
   it('lets the Pangular Inspector extension open the SSE stream by default, and refuses other extensions', async () => {
     expect(await sseStatus({}, PANGULAR_EXTENSION)).toBe(200);
+    expect(await sseStatus({}, STORE_EXTENSION)).toBe(200);
     expect(await sseStatus({}, OTHER_EXTENSION)).toBe(403);
     expect(await sseStatus({}, 'http://localhost:4000')).toBe(200);
     expect(await sseStatus({}, 'https://evil.example')).toBe(403);

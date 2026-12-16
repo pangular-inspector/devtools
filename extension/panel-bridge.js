@@ -16,8 +16,12 @@ const REFUSED_DOCS = {
   text: 'Why the devtools server refuses requests',
 };
 
-// Keep in step with PANGULAR_EXTENSION_IDS in packages/devtools/src/extension-origin.ts.
-const PINNED_ORIGINS = ['chrome-extension://dcogniffeelebaolkkfbopmjcblhblfk'];
+// The store build and an unpacked build. Keep in step with PANGULAR_EXTENSION_IDS in
+// packages/devtools/src/extension-origin.ts.
+const PINNED_ORIGINS = [
+  'chrome-extension://enammljejjlhjlnboaakcfcnnnplkafb',
+  'chrome-extension://dcogniffeelebaolkkfbopmjcblhblfk',
+];
 const PAGE_ID_WAIT_MS = 5000;
 const PAGE_ID_POLL_MS = 250;
 const OPEN_RESOURCE_TIMEOUT_MS = 3000;

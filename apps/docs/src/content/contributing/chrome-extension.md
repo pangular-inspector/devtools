@@ -38,11 +38,11 @@ extension/
 | `host_permissions`          | `*.localhost`, `127.0.0.1` and `[::1]`, over HTTP and HTTPS. `*.localhost` also matches `localhost`.         |
 | `optional_host_permissions` | `http://*/*` and `https://*/*`. The panel requests one host at a time, only when you click **Allow access**. |
 | `minimum_chrome_version`    | `111`.                                                                                                       |
-| `key`                       | The public key that fixes the extension ID to `dcogniffeelebaolkkfbopmjcblhblfk`.                            |
+| `key`                       | The public key that fixes the ID of an unpacked build to `dcogniffeelebaolkkfbopmjcblhblfk`.                 |
 
 ### Extension ID
 
-Chrome derives the ID of an extension from its public key. The `key` in `manifest.json` gives every build the ID `dcogniffeelebaolkkfbopmjcblhblfk`, whether you load it unpacked or install it from the store. The Vite plugin and the Express hub trust `chrome-extension://dcogniffeelebaolkkfbopmjcblhblfk` by default, through `PANGULAR_EXTENSION_IDS` in `packages/devtools/src/extension-origin.ts`.
+Chrome derives the ID of an unpacked extension from its public key. The `key` in `manifest.json` gives an unpacked build the ID `dcogniffeelebaolkkfbopmjcblhblfk`. The Chrome Web Store item was created without that key, so the store build has its own ID, `enammljejjlhjlnboaakcfcnnnplkafb`, which never changes. The Vite plugin and the Express hub trust both origins by default, through `PANGULAR_EXTENSION_IDS` in `packages/devtools/src/extension-origin.ts`. `PINNED_ORIGINS` in `extension/panel-bridge.js` lists the same IDs, and a test checks that they match.
 
 The maintainers keep the matching private key for the Chrome Web Store upload. It is not in the repository, and you never need it to build or load the extension. If you change the `key`, the ID changes too, and the server refuses the extension until its origin is in `allowedOrigins` or its ID is in `PANGULAR_EXTENSION_IDS`.
 
@@ -112,7 +112,7 @@ This runs `extension:build`, then writes `dist/pangular-inspector-extension.zip`
 
 CI builds the same zip, without a key, on every pull request and push to `main`. Download it from the run's `chrome-extension` artifact to try a branch without building it.
 
-For the first upload of a new store item, give the script the private key so the store keeps the ID `dcogniffeelebaolkkfbopmjcblhblfk`:
+For the first upload of a new store item, give the script the private key so the new item gets the ID `dcogniffeelebaolkkfbopmjcblhblfk`. The existing item doesn't need it:
 
 ```bash
 PANGULAR_EXTENSION_KEY=/path/to/pangular-inspector-extension-key.pem pnpm extension:zip

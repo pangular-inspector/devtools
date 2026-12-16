@@ -2,6 +2,12 @@
 
 All notable changes to `@pangular-inspector/devtools` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+## Unreleased
+
+### Fixes
+
+- The Vite plugin and the Express hub trust the Chrome Web Store build of the extension, `chrome-extension://enammljejjlhjlnboaakcfcnnnplkafb`. They trusted only the ID of an unpacked build, so the store build got `403` unless its origin was in `allowedOrigins`.
+
 ## 1.1.0
 
 ### Features

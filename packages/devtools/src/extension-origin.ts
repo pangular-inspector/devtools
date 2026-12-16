@@ -1,9 +1,14 @@
 /**
  * IDs of Pangular Inspector extension builds, trusted without any
- * `allowedOrigins` entry. The `key` in `extension/manifest.json` fixes the ID.
- * `PINNED_ORIGINS` in `extension/panel-bridge.js` must list the same IDs.
+ * `allowedOrigins` entry: the Chrome Web Store build, whose ID the store
+ * assigned, and an unpacked build, whose ID the `key` in
+ * `extension/manifest.json` fixes. `PINNED_ORIGINS` in
+ * `extension/panel-bridge.js` must list the same IDs.
  */
-export const PANGULAR_EXTENSION_IDS: readonly string[] = ['dcogniffeelebaolkkfbopmjcblhblfk'];
+export const PANGULAR_EXTENSION_IDS: readonly string[] = [
+  'enammljejjlhjlnboaakcfcnnnplkafb',
+  'dcogniffeelebaolkkfbopmjcblhblfk',
+];
 
 export const PANGULAR_EXTENSION_ORIGINS: readonly string[] = PANGULAR_EXTENSION_IDS.map(
   (id) => `chrome-extension://${id}`,
