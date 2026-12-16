@@ -411,6 +411,40 @@ describe('WebMCP audit fixes', () => {
   });
 });
 
+describe('WebMCP structured form output', () => {
+  it('reads the `{ success, errors }` answer of 22.4 the way it reads the text of earlier versions', async () => {
+    fakeContext();
+    const watcher = watch();
+    const execute = vi
+      .fn<() => Promise<unknown>>()
+      .mockResolvedValueOnce({ success: false, errors: ['name: is required'] })
+      .mockResolvedValueOnce({ success: true });
+    await webmcp.modelContext!.registerTool({
+      name: 'sign_up',
+      description: 'Create an account',
+      inputSchema: schema,
+      execute,
+    });
+    await tick();
+    const root = fieldNode({ name: 'Ada', age: 3, tags: [{ label: 'x' }] });
+    watcher.describe([{ root, formId: 'a@pg' }]);
+
+    expect(await watcher.run(root, { name: '', age: 4, tags: [] })).toEqual({
+      ok: true,
+      text: 'Form submission failed:\nname: is required',
+    });
+    expect(await watcher.run(root, { name: 'Grace', age: 4, tags: [] })).toEqual({
+      ok: true,
+      text: 'Form submitted successfully',
+    });
+    await tick();
+    expect(watcher.describe([{ root, formId: 'a@pg' }]).forms.get(root)?.calls).toEqual([
+      expect.objectContaining({ outcome: 'failed', detail: 'name: is required' }),
+      expect.objectContaining({ outcome: 'submitted' }),
+    ]);
+  });
+});
+
 describe('WebMCP Try this tool', () => {
   it('runs the linked tool with the given input, marks the call as tried and not as the agent', async () => {
     fakeContext();

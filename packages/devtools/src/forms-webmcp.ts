@@ -347,6 +347,16 @@ function parseSchema(value: unknown): AnyRecord | undefined {
 
 function resultText(value: unknown): string {
   if (typeof value === 'string') return value;
+  // From 22.4 a Signal Form tool answers with structured output, `{ success, errors }`, in
+  // place of text; it reads back as the text earlier versions gave.
+  const success = read(() => (value as AnyRecord)['success'], undefined);
+  if (typeof success === 'boolean') {
+    if (success) return 'Form submitted successfully';
+    const errors = read(() => (value as AnyRecord)['errors'] as unknown[], []);
+    return ['Form submission failed:', ...(Array.isArray(errors) ? errors.map(String) : [])].join(
+      '\n',
+    );
+  }
   const content = read(() => (value as AnyRecord)['content'] as AnyRecord[], []);
   return Array.isArray(content)
     ? content.map((part) => (typeof part?.['text'] === 'string' ? part['text'] : '')).join('\n')
