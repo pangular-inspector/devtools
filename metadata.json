@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.13.2",
+  "checkpoint_id": "01M9ZYN2MXW51ZCYEBX5QE25WK",
+  "strategy": "manual-commit",
+  "branch": "ci/extension-store-item-id",
+  "checkpoints_count": 16,
+  "files_touched": [
+    ".github/workflows/release-extension.yml",
+    "apps/docs/src/content/contributing/publishing.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 162,
+    "cache_creation_tokens": 40017,
+    "cache_read_tokens": 10738013,
+    "output_tokens": 23827,
+    "api_call_count": 67
+  },
+  "redaction": {
+    "replacements": 374,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 3,
+      "credentialed_uri": 0,
+      "entropy": 357,
+      "key_context": 14,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

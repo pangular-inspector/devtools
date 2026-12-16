@@ -1,0 +1,92 @@
+Merge and release
+
+---
+
+its merged
+
+---
+
+what about the chrome extension ?
+
+---
+
+use claude extension to get those values for me
+
+---
+
+we are chrome page now
+
+---
+
+done
+
+---
+
+<bash-input>node /private/tmp/claude-501/s/776995771812/scratchpad/cws-secrets.mjs</bash-input><bash-stdout>Client ID:
+[The user typed into the terminal pane (tab 0) while this command was running, so output after that point is not included; it may still be running there, or they may have stopped it. Use read_terminal with tab_id "0" to check on it.]</bash-stdout><bash-stderr></bash-stderr>
+
+---
+
+Secrets are set
+
+---
+
+done now
+
+---
+
+<task-notification>
+<task-id>b1py1qez2</task-id>
+<tool-use-id>toolu_01TojTEAdFFhfe9tuZuF5jR1</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-santoshyadavdev-code-GitHub-devtools/c8b9511f-0a29-4143-905a-8f425cb2a78d/tasks/b1py1qez2.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for PR checks to finish" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>bgkjmphgi</task-id>
+<tool-use-id>toolu_01A2J718HomMXjupxHN6ihdd</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-santoshyadavdev-code-GitHub-devtools/c8b9511f-0a29-4143-905a-8f425cb2a78d/tasks/bgkjmphgi.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the release run to finish" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<task-notification>
+<task-id>b9lvg788c</task-id>
+<tool-use-id>toolu_01Shn69N288MggAQzFdEHUWV</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-santoshyadavdev-code-GitHub-devtools/c8b9511f-0a29-4143-905a-8f425cb2a78d/tasks/b9lvg788c.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the extension release run" completed (exit code 0)</summary>
+</task-notification>
+
+---
+
+<bash-input>npm stage approve ce15dc58-e685-4ce4-a766-b0c5a3d65996</bash-input><bash-stdout>npm notice Approving staged package ce15dc58-e685-4ce4-a766-b0c5a3d65996
+npm notice npm tokens that bypass 2FA are being restricted for account changes and direct publishing. Learn how to prepare: https://gh.io/npm-gat-bypass2fa-deprecation
+Authenticate your account at:
+https://www.npmjs.com/auth/cli/89c39e1d-6fe8-42e8-8650-810a9eb0480e
+Press ENTER to open in the browser...
+
+npm error code E409
+npm error 409 Conflict - POST https://registry.npmjs.org/-/stage/***/approve - ＠pangular-inspector/devtools@1.1.0 can't be approved yet because automated review hasn't finished. Try again in a few minutes.
+npm error A complete log of this run can be found in: /Users/santoshyadavdev/.npm/_logs/2026-12-16T17_28_46_624Z-debug-0.log</bash-stdout><bash-stderr></bash-stderr>
+
+---
+
+I think i selected the wrong project
+
+---
+
+the orca one is wring
+
+---
+
+it should use the pangular
+
+---
+
+where can i see publisher ID
