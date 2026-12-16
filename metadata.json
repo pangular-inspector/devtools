@@ -1,0 +1,33 @@
+{
+  "cli_version": "0.13.2",
+  "checkpoint_id": "01M9ZXDENBBMQZM2HPBJGYRXVJ",
+  "strategy": "manual-commit",
+  "branch": "ci/staged-npm-release",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "packages/devtools/CHANGELOG.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": ""
+    }
+  ],
+  "redaction": {
+    "replacements": 322,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 321,
+      "key_context": 1,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
