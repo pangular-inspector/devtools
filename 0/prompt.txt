@@ -1,0 +1,43 @@
+can you check the failing test on main, fix it and raise a PR 
+ 
+
+<pasted_content id="55a6">
+FAIL  src/__tests__/debug-api-real.test.ts > NgDebugApi against a real app > has every required function, and declares every function Angular publishes
+AssertionError: expected [ 'ɵgetSignalTransitiveDependencies' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "ɵgetSignalTransitiveDependencies",
++ ]
+
+ ❯ src/__tests__/debug-api-real.test.ts:34:65
+     32|     const known: readonly string[] = NG_DEBUG_FUNCTIONS;
+     33|     if (angularAtLeast('22.0'))
+     34|       expect(published.filter((name) => !known.includes(name))).toEqua…
+       |                                                                 ^
+     35|     const root = document.querySelector('app-root')!;
+     36|     expect(ng!.getComponent(root)).toBeInstanceOf(DebugRoot);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/__tests__/forms-collector.test.ts > forms collector > shows the WebMCP tool of a Signal Form and tags agent calls as agent
+AssertionError: expected { success: true } to match object { Object (content) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "content": [
+-     {
+-       "text": "Form submitted successfully.",
+-     },
+-   ],
++   "success": true,
+  }
+</pasted_content id="55a6">
+
+ this is for Angular next on node 22
