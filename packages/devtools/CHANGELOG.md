@@ -2,6 +2,18 @@
 
 All notable changes to `@pangular-inspector/devtools` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+## 1.1.0
+
+### Features
+
+- **WebMCP inspector.** A new `webmcp` inspector shows what each call to a tool the page registers with `modelContext.registerTool()` did to the app. The WebMCP tab lists the page's tools with the annotations they claim, and each call with its masked arguments, result and effects: the HTTP requests, NgRx actions, navigations and signal writes it started, each marked caused or probably caused and linked to its tab. It warns when a tool that claims `readOnlyHint` changed data. The Timeline gets a WebMCP lane, with one span per call. Agents read the same data through `webmcp-tools` and `webmcp-calls`. `limits.webmcpCalls` (default 100) caps the call log.
+- **The hub trusts the dev-server builder's hosts.** `initPangularHub()` takes an `allowedHosts` option, read like Vite's `server.allowedHosts`. The dev-server builder passes it the dev server's `allowedHosts`, its `host` when that is a name, and a new `allowedOrigins` option, so a page opened on a custom hostname no longer gets `403` from the panel.
+
+### Fixes
+
+- The hub's request gate reads the host from `:authority` under HTTP/2, which `ng serve --ssl` uses. It refused same-origin pages with `allowedHosts: true`, and skipped the `Host` check against DNS rebinding.
+- Forms: async validation is timed from the first `PENDING`, so the timeline no longer shows it as shorter than it was.
+
 ## 1.0.0
 
 Most setups need changes when they come from 0.0.7, so read **Upgrading from 0.0.7** first.
