@@ -115,6 +115,8 @@ interface ToolRecord {
   calls: (WebMcpCall & { started: number })[];
   /** Calls the tool: the wrapped `execute`, or the browser's testing API for a listed tool. */
   execute?: (args: unknown) => unknown;
+  /** The tool declares the `{ success, errors }` output of a Signal Form (Angular 22.4+). */
+  formOutput?: boolean;
 }
 
 /** A call in the page-wide log; values are masked when it is reported. */
@@ -345,8 +347,28 @@ function parseSchema(value: unknown): AnyRecord | undefined {
   return value && typeof value === 'object' ? (value as AnyRecord) : undefined;
 }
 
-function resultText(value: unknown): string {
+/** Whether an output schema is the `{ success, errors }` one Signal Form tools declare from 22.4. */
+function isFormOutput(schema: AnyRecord | undefined): boolean {
+  const properties = read(() => schema?.['properties'] as AnyRecord | undefined, undefined);
+  return (
+    read(() => properties?.['success']?.['type'], undefined) === 'boolean' &&
+    read(() => properties?.['errors']?.['type'], undefined) === 'array'
+  );
+}
+
+function resultText(value: unknown, formOutput = false): string {
   if (typeof value === 'string') return value;
+  // From 22.4 a Signal Form tool answers with structured output, `{ success, errors }`, in
+  // place of text; it reads back as the text earlier versions gave. Other tools keep theirs.
+  const success = formOutput ? read(() => (value as AnyRecord)['success'], undefined) : undefined;
+  if (typeof success === 'boolean') {
+    if (success) return 'Form submitted successfully';
+    const errors = read(() => (value as AnyRecord)['errors'] as unknown[], []);
+    const lines = Array.isArray(errors)
+      ? errors.map((error) => (typeof error === 'string' ? error : read(() => String(error), '')))
+      : [];
+    return ['Form submission failed:', ...lines.filter(Boolean)].join('\n');
+  }
   const content = read(() => (value as AnyRecord)['content'] as AnyRecord[], []);
   return Array.isArray(content)
     ? content.map((part) => (typeof part?.['text'] === 'string' ? part['text'] : '')).join('\n')
@@ -499,7 +521,7 @@ export function watchWebMcp(onChange: () => void): WebMcpWatcher {
       }
       Promise.resolve(out).then(
         (value) => {
-          const text = resultText(value);
+          const text = resultText(value, record.formOutput);
           if (text.startsWith('Form submission failed')) {
             settle('failed', text.replace(/^Form submission failed:\n?/, ''), value);
           } else {
@@ -532,6 +554,7 @@ export function watchWebMcp(onChange: () => void): WebMcpWatcher {
         annotations: annotationsOf(tool),
         registeredAt: Date.now(),
         calls: [],
+        formOutput: isFormOutput(parseSchema(read(() => tool['outputSchema'], undefined))),
       });
       record.shape = record.schema && shapeKey(record.schema);
       const execute = read(() => tool['execute'], undefined);
@@ -588,6 +611,7 @@ export function watchWebMcp(onChange: () => void): WebMcpWatcher {
               annotations: annotationsOf(tool),
               calls: [],
               execute: testingExecute(name),
+              formOutput: isFormOutput(parseSchema(read(() => tool['outputSchema'], undefined))),
             });
           }
         })
@@ -738,7 +762,10 @@ export function watchWebMcp(onChange: () => void): WebMcpWatcher {
         );
       });
       try {
-        return { ok: true, text: resultText(await Promise.race([out, timedOut])).slice(0, 2000) };
+        return {
+          ok: true,
+          text: resultText(await Promise.race([out, timedOut]), record.formOutput).slice(0, 2000),
+        };
       } catch (error) {
         return { ok: false, error: messageOf(error) };
       } finally {

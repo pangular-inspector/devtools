@@ -540,7 +540,13 @@ describe('forms collector', () => {
         required: ['name'],
       });
       const answer = await tools.get('sign_up')!.execute({ name: 'Ada', age: 30 });
-      expect(answer).toMatchObject({ content: [{ text: 'Form submitted successfully.' }] });
+      // 22.4 answers with structured output; earlier versions with text content.
+      expect(answer).toSatisfy(
+        (value: unknown) =>
+          (value as { success?: unknown })?.success === true ||
+          (value as { content?: { text?: string }[] })?.content?.[0]?.text ===
+            'Form submitted successfully.',
+      );
       fixture.detectChanges();
       // Reports the page schedules itself go out at most once a second.
       await tick(LEASED_PUSH_MS + 100);

@@ -117,6 +117,8 @@ export interface NgDebugApi {
   ɵgetSignalGraph?(injector: unknown): NgDebugSignalGraph | null;
   /** Watches or unwatches a signal-graph node by id. Present in 22.3 prereleases; not called by the overlay. */
   toggleWatchSignal?(id: string): void;
+  /** The signals a node depends on, directly or not. A stub that returns `{}` in 22.4 prereleases; not called by the overlay. */
+  ɵgetSignalTransitiveDependencies?(...args: unknown[]): unknown;
   /** `@defer` blocks under a node. Replaced by `ɵgetControlFlowBlocks` in 22.0. @since 19.1 */
   ɵgetDeferBlocks?(node: Node): unknown[];
   /** `@defer` and `@for` blocks under a node. @since 22.0 */
@@ -159,6 +161,7 @@ export const NG_DEBUG_FUNCTIONS = [
   'ɵsetProfiler',
   'ɵgetSignalGraph',
   'toggleWatchSignal',
+  'ɵgetSignalTransitiveDependencies',
   'ɵgetDeferBlocks',
   'ɵgetControlFlowBlocks',
   'ɵgetTransferState',
