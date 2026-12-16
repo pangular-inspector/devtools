@@ -24,8 +24,9 @@ permissions:
   contents: write
 
 env:
-  # The ID the `key` in extension/manifest.json gives the extension, and its store item ID.
-  ITEM_ID: dcogniffeelebaolkkfbopmjcblhblfk
+  # The store item ID. The store assigned it, so it differs from the ID the `key` in
+  # extension/manifest.json gives an unpacked build (dcogniffeelebaolkkfbopmjcblhblfk).
+  ITEM_ID: enammljejjlhjlnboaakcfcnnnplkafb
 
 jobs:
   # Picks the version and the commit to release, so CI and the release check the same source.
@@ -155,7 +156,15 @@ jobs:
           ITEM: https://chromewebstore.googleapis.com/v2/publishers/${{ vars.CHROME_WEB_STORE_PUBLISHER_ID }}/items/${{ env.ITEM_ID }}
           UPLOAD: https://chromewebstore.googleapis.com/upload/v2/publishers/${{ vars.CHROME_WEB_STORE_PUBLISHER_ID }}/items/${{ env.ITEM_ID }}
         run: |
-          api() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@"; }
+          # On an HTTP error the store's JSON body says why, so print it to the log.
+          api() {
+            local out
+            if ! out=$(curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@"); then
+              echo "$out" >&2
+              return 1
+            fi
+            printf '%s\n' "$out"
+          }
           status=$(api "$ITEM:fetchStatus")
           echo "$status" | jq '{published: .publishedItemRevisionStatus, submitted: .submittedItemRevisionStatus}'
           # Already submitted or live means an earlier run got this far: skip it, so running again
