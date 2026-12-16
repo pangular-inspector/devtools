@@ -1,6 +1,6 @@
 {
   "name": "@pangular-inspector/devtools",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pangular Inspector, the unified Angular devtools. Inspect components, signals, DI, and routes. Runs standalone, embedded, or over MCP.",
   "license": "MIT",
   "repository": {
