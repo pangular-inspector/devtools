@@ -1,0 +1,124 @@
+{
+  "cli_version": "0.13.2",
+  "checkpoint_id": "01M9ZYW9CK5RCDBS28XJ1H0X86",
+  "session_id": "c8b9511f-0a29-4143-905a-8f425cb2a78d",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-16T17:37:25.803814Z",
+  "branch": "fix/store-extension-origin",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "apps/docs/src/content/contributing/chrome-extension.md",
+    "apps/docs/src/content/getting-started/chrome-extension.md",
+    "apps/docs/src/content/getting-started/express.md",
+    "apps/docs/src/content/security.md",
+    "extension/panel-bridge.js",
+    "packages/devtools/CHANGELOG.md",
+    "packages/devtools/src/__tests__/extension-origin.test.ts",
+    "packages/devtools/src/__tests__/extension-panel-bridge.test.ts",
+    "packages/devtools/src/__tests__/hub.test.ts",
+    "packages/devtools/src/__tests__/vite-auth.test.ts",
+    "packages/devtools/src/extension-origin.ts"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "0b7b16217f17",
+  "checkpoint_transcript_start": 1116,
+  "transcript_lines_at_start": 1116,
+  "compact_transcript_start": 125,
+  "token_usage": {
+    "input_tokens": 52,
+    "cache_creation_tokens": 35639,
+    "cache_read_tokens": 4700687,
+    "output_tokens": 14364,
+    "api_call_count": 23
+  },
+  "session_token_usage": {
+    "input_tokens": 281,
+    "cache_creation_tokens": 174621,
+    "cache_read_tokens": 18909023,
+    "output_tokens": 50600,
+    "api_call_count": 121
+  },
+  "redaction": {
+    "replacements": 378,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 3,
+      "credentialed_uri": 0,
+      "entropy": 361,
+      "key_context": 14,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "claude-skill-toolu_01UDMeasf1RCh7YEJpEoL3js",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "devtools-commit"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "474ff723e679",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 373,
+        "end": 374,
+        "entry_ids": [
+          "c2741ad4-3faa-4723-993c-faaa7b787f4a"
+        ],
+        "tool_use_id": "toolu_01UDMeasf1RCh7YEJpEoL3js"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01UDMeasf1RCh7YEJpEoL3js"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: devtools-commit",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01LE8Ng7DZvKGhe25XwWnZER",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "devtools-docs"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "0b7b16217f17",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 1266,
+        "end": 1267,
+        "entry_ids": [
+          "61d8d485-3ce8-45d6-bede-24eda6a590de"
+        ],
+        "tool_use_id": "toolu_01LE8Ng7DZvKGhe25XwWnZER"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01LE8Ng7DZvKGhe25XwWnZER"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: devtools-docs",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 18
+  }
+}

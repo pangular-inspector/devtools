@@ -1,0 +1,1 @@
+Do this task here: “Trust the store extension's origin in the hub”

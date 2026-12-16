@@ -1,0 +1,50 @@
+{
+  "cli_version": "0.13.2",
+  "checkpoint_id": "01M9ZYW9CK5RCDBS28XJ1H0X86",
+  "strategy": "manual-commit",
+  "branch": "fix/store-extension-origin",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "apps/docs/src/content/contributing/chrome-extension.md",
+    "apps/docs/src/content/getting-started/chrome-extension.md",
+    "apps/docs/src/content/getting-started/express.md",
+    "apps/docs/src/content/security.md",
+    "extension/panel-bridge.js",
+    "packages/devtools/CHANGELOG.md",
+    "packages/devtools/src/__tests__/extension-origin.test.ts",
+    "packages/devtools/src/__tests__/extension-panel-bridge.test.ts",
+    "packages/devtools/src/__tests__/hub.test.ts",
+    "packages/devtools/src/__tests__/vite-auth.test.ts",
+    "packages/devtools/src/extension-origin.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 52,
+    "cache_creation_tokens": 35639,
+    "cache_read_tokens": 4700687,
+    "output_tokens": 14364,
+    "api_call_count": 23
+  },
+  "redaction": {
+    "replacements": 378,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 3,
+      "credentialed_uri": 0,
+      "entropy": 361,
+      "key_context": 14,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
