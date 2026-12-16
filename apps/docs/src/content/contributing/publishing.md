@@ -119,7 +119,7 @@ The extension has its own version, in `extension/manifest.json`. It does not fol
 
 ### Set up the store once
 
-The workflow updates the existing store item `dcogniffeelebaolkkfbopmjcblhblfk` through the Chrome Web Store API v2. The first upload of a new item needs `key.pem`, so make it by hand, as in [Build the extension](./chrome-extension.md#package-for-the-chrome-web-store).
+The workflow updates the existing store item `enammljejjlhjlnboaakcfcnnnplkafb` through the Chrome Web Store API v2. The first upload of a new item needs `key.pem`, so make it by hand, as in [Build the extension](./chrome-extension.md#package-for-the-chrome-web-store).
 
 <ngmd-workflow>
   <ngmd-step title="Create an OAuth client">
