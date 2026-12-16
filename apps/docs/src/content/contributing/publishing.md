@@ -63,7 +63,7 @@ The **Release** workflow (`.github/workflows/release.yml`) publishes the package
 
 <ngmd-workflow>
   <ngmd-step title="Add the trusted publisher">
-    On npmjs.com, open the settings of <code>&#64;pangular-inspector/devtools</code>, and under <strong>Trusted publishing</strong> choose GitHub Actions with owner <code>pangular-inspector</code>, repository <code>devtools</code> and workflow <code>release.yml</code>. Leave the environment empty.
+    On npmjs.com, open the settings of <code>&#64;pangular-inspector/devtools</code>, and under <strong>Trusted publishing</strong> choose GitHub Actions with owner <code>pangular-inspector</code>, repository <code>devtools</code> and workflow <code>release.yml</code>. Leave the environment empty, and leave <strong>Allow npm publish</strong> and <strong>Allow npm dist-tag</strong> unticked, so the workflow can only stage a version.
   </ngmd-step>
   <ngmd-step title="Let the workflow push to main">
     The workflow pushes the version commit and the tag with the default <code>GITHUB_TOKEN</code>. If a branch protection rule or ruleset guards <code>main</code>, allow GitHub Actions to bypass it, and set <strong>Settings &gt; Actions &gt; Workflow permissions</strong> to read and write.
@@ -75,6 +75,7 @@ The **Release** workflow (`.github/workflows/release.yml`) publishes the package
 1. In a pull request, add a section for the version to `packages/devtools/CHANGELOG.md`, headed `## 1.0.1`. The changelog follows [Keep a Changelog](https://keepachangelog.com). The pull request can also set `version` in `packages/devtools/package.json`; the workflow then leaves it as it is.
 2. If `app/` changed since the last release, check that `extension/ui` is current. CI fails when it is stale.
 3. Once the pull request is merged and CI is green on `main`, run **Release** from the Actions tab on `main`. Its input is an exact version (`1.0.1`), or `patch`, or `minor`.
+4. When the run finishes, approve the staged version on npmjs.com, or run `npm stage list @pangular-inspector/devtools` and `npm stage approve <stage-id>`. Approving asks for your 2FA. Until then the version isn't on npm, though its tag and GitHub release already exist.
 
 | Step                | What happens                                                                                                                                                                     |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -83,11 +84,11 @@ The **Release** workflow (`.github/workflows/release.yml`) publishes the package
 | Check the changelog | Fails unless `CHANGELOG.md` has a `## <version>` section. That section becomes the release notes.                                                                                |
 | Build               | `pnpm pack` builds the library and the UI into one tarball, with `publishConfig.exports` applied.                                                                                |
 | Verify the tarball  | `pnpm verify:publish` installs that tarball into a fresh Angular CLI app from a throwaway local registry, builds it, and checks that the hub answers.                            |
-| Publish             | `npm publish --provenance` publishes the tarball on the `latest` tag.                                                                                                            |
+| Stage the publish   | `npm stage publish --provenance` stages the tarball for the `latest` tag. It goes live once a maintainer approves it.                                                            |
 | Tag and push        | Tags the commit that was published `devtools@<version>`, and never moves an existing tag. When the version changed, commits `chore(release): <version>` and pushes it to `main`. |
 | GitHub release      | Creates a release for the tag, with the changelog section as its notes.                                                                                                          |
 
-If the workflow fails before it publishes, nothing has left the runner. Fix the cause and run it again. If it fails after it publishes, run it again with the same exact version, not a bump: it skips the publish when that version is already on npm and finishes the rest.
+If the workflow fails before it publishes, nothing has left the runner. Fix the cause and run it again. If it fails after it stages, approve the staged version first, then run it again with the same exact version, not a bump: it skips the publish when that version is already on npm and finishes the rest.
 
 ## Publish by hand
 
