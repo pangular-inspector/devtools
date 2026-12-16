@@ -411,18 +411,29 @@ describe('WebMCP audit fixes', () => {
   });
 });
 
+/** The output schema Angular 22.4 declares for a Signal Form tool. */
+const FORM_OUTPUT_SCHEMA = {
+  type: 'object',
+  properties: {
+    success: { type: 'boolean' },
+    errors: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['success'],
+};
+
 describe('WebMCP structured form output', () => {
   it('reads the `{ success, errors }` answer of 22.4 the way it reads the text of earlier versions', async () => {
     fakeContext();
     const watcher = watch();
     const execute = vi
       .fn<() => Promise<unknown>>()
-      .mockResolvedValueOnce({ success: false, errors: ['name: is required'] })
+      .mockResolvedValueOnce({ success: false, errors: ['name: is required', Object.create(null)] })
       .mockResolvedValueOnce({ success: true });
     await webmcp.modelContext!.registerTool({
       name: 'sign_up',
       description: 'Create an account',
       inputSchema: schema,
+      outputSchema: FORM_OUTPUT_SCHEMA,
       execute,
     });
     await tick();
@@ -441,6 +452,29 @@ describe('WebMCP structured form output', () => {
     expect(watcher.describe([{ root, formId: 'a@pg' }]).forms.get(root)?.calls).toEqual([
       expect.objectContaining({ outcome: 'failed', detail: 'name: is required' }),
       expect.objectContaining({ outcome: 'submitted' }),
+    ]);
+  });
+
+  it('keeps the answer of a tool that does not declare the Signal Form output', async () => {
+    fakeContext();
+    const watcher = watch();
+    await webmcp.modelContext!.registerTool({
+      name: 'sign_up',
+      description: 'Create an account',
+      inputSchema: schema,
+      execute: async () => ({ success: true, content: [{ type: 'text', text: 'Queued' }] }),
+    });
+    await tick();
+    const root = fieldNode({ name: 'Ada', age: 3, tags: [{ label: 'x' }] });
+    watcher.describe([{ root, formId: 'a@pg' }]);
+
+    expect(await watcher.run(root, { name: 'Grace', age: 4, tags: [] })).toEqual({
+      ok: true,
+      text: 'Queued',
+    });
+    await tick();
+    expect(watcher.describe([{ root, formId: 'a@pg' }]).forms.get(root)?.calls).toEqual([
+      expect.objectContaining({ outcome: 'done' }),
     ]);
   });
 });
