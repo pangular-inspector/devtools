@@ -93,7 +93,7 @@ jobs:
           fi
 
       # `pnpm pack` applies `publishConfig.exports`, and its `prepack` builds the library and the
-      # panel. `npm publish` of the tarball is what speaks npm's OIDC for trusted publishing.
+      # panel. `npm stage publish` of the tarball is what speaks npm's OIDC for trusted publishing.
       - name: Build
         working-directory: packages/devtools
         run: pnpm pack --pack-destination "$GITHUB_WORKSPACE/.release"
@@ -103,17 +103,20 @@ jobs:
         run: pnpm verify:publish --tarball="$(ls .release/*.tgz)"
 
       # No token: the package's trusted publisher on npmjs.com names this workflow, and npm
-      # authenticates the publish through OIDC.
-      - name: Publish
+      # authenticates through OIDC. The trusted publisher only allows `npm stage publish`, so the
+      # version goes live once a maintainer approves it on npmjs.com with 2FA. `stage` needs a
+      # newer npm than the one Node bundles, so a pinned one runs it.
+      - name: Stage the publish
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          # Already there means an earlier run got this far: skip it, so running again with the
-          # same exact version finishes a release that failed part way through.
+          # Already there means an earlier run got this far and was approved: skip it, so running
+          # again with the same exact version finishes a release that failed part way through.
           if npm view "@pangular-inspector/devtools@$VERSION" version > /dev/null 2>&1; then
             echo "already published: $VERSION"
           else
-            npm publish .release/*.tgz --provenance --access public
+            npx --yes npm@11.20.0 stage publish .release/*.tgz --provenance --access public
+            echo "::notice::$VERSION is staged. Approve it on npmjs.com (or with 'npm stage approve') to publish it."
           fi
 
       - name: Tag the release and push the version commit
