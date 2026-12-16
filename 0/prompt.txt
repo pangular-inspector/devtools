@@ -1,0 +1,5 @@
+can we setup the trusted publishing for npm and do one release via our release workflow for extenstion and npm package both, use claude extension in chrome
+
+---
+
+ok the trusted publishing page is open now
