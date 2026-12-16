@@ -8,6 +8,7 @@ import {
   isAllowedExtensionOrigin,
 } from '../extension-origin.ts';
 
+const STORE = 'enammljejjlhjlnboaakcfcnnnplkafb';
 const PINNED = 'dcogniffeelebaolkkfbopmjcblhblfk';
 const OURS = 'abcdefghijklmnopabcdefghijklmnop';
 const OTHER = 'ponmlkjihgfedcbaponmlkjihgfedcba';
@@ -39,8 +40,9 @@ describe('extensionOrigin', () => {
 });
 
 describe('isAllowedExtensionOrigin', () => {
-  it('trusts the extension ID pinned by the manifest key by default', () => {
-    expect(PANGULAR_EXTENSION_IDS).toEqual([PINNED]);
+  it('trusts the store build and the ID pinned by the manifest key by default', () => {
+    expect(PANGULAR_EXTENSION_IDS).toEqual([STORE, PINNED]);
+    expect(isAllowedExtensionOrigin(`chrome-extension://${STORE}`)).toBe(true);
     expect(isAllowedExtensionOrigin(`chrome-extension://${PINNED}`)).toBe(true);
     expect(isAllowedExtensionOrigin(`chrome-extension://${OURS}`)).toBe(false);
     expect(isAllowedExtensionOrigin(`chrome-extension://${OTHER}`)).toBe(false);
@@ -48,6 +50,7 @@ describe('isAllowedExtensionOrigin', () => {
 
   it('keeps the pinned extension trusted next to a user list', () => {
     const allowed = [`chrome-extension://${OURS}`];
+    expect(isAllowedExtensionOrigin(`chrome-extension://${STORE}`, allowed)).toBe(true);
     expect(isAllowedExtensionOrigin(`chrome-extension://${PINNED}`, allowed)).toBe(true);
     expect(isAllowedExtensionOrigin(`chrome-extension://${OURS}`, allowed)).toBe(true);
   });

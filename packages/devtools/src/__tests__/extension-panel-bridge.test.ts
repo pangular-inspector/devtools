@@ -437,20 +437,23 @@ describe('extension panel bridge', () => {
     );
   });
 
-  it('leaves out the allowedOrigins hint for the extension with the pinned ID', async () => {
-    const panel = open({
-      origin: 'http://192.168.1.20:5173',
-      extensionId: 'dcogniffeelebaolkkfbopmjcblhblfk',
-      fetch: (url) =>
-        url.endsWith('/__devframes/pangular/__connection.json')
-          ? Promise.resolve(new Response('', { status: 403 }))
-          : Promise.resolve(new Response('', { status: 404 })),
-    });
-    await vi.advanceTimersByTimeAsync(500);
-    expect(panel.message()).toBe(
-      'The devtools server on http://192.168.1.20:5173 refused the request (403). Tried:',
-    );
-  });
+  it.each(['enammljejjlhjlnboaakcfcnnnplkafb', 'dcogniffeelebaolkkfbopmjcblhblfk'])(
+    'leaves out the allowedOrigins hint for the trusted extension %s',
+    async (extensionId) => {
+      const panel = open({
+        origin: 'http://192.168.1.20:5173',
+        extensionId,
+        fetch: (url) =>
+          url.endsWith('/__devframes/pangular/__connection.json')
+            ? Promise.resolve(new Response('', { status: 403 }))
+            : Promise.resolve(new Response('', { status: 404 })),
+      });
+      await vi.advanceTimersByTimeAsync(500);
+      expect(panel.message()).toBe(
+        'The devtools server on http://192.168.1.20:5173 refused the request (403). Tried:',
+      );
+    },
+  );
 
   it('restores the setup link after a refusal turns into no answer', async () => {
     let refuse = true;
@@ -622,7 +625,9 @@ describe('extension panel bridge', () => {
 
   it('pins the same extension origins the server trusts', () => {
     const pinned = source.match(/const PINNED_ORIGINS = (\[[^\]]*\]);/)?.[1];
-    expect(JSON.parse(pinned!.replaceAll("'", '"'))).toEqual(PANGULAR_EXTENSION_ORIGINS);
+    // The array may span lines with a trailing comma, which JSON doesn't allow.
+    const json = pinned!.replaceAll("'", '"').replace(/,\s*\]$/, ']');
+    expect(JSON.parse(json)).toEqual(PANGULAR_EXTENSION_ORIGINS);
   });
 
   it('reveals a component the UI frame asks for and answers with the request id', async () => {

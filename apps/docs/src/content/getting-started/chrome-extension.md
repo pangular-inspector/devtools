@@ -221,7 +221,14 @@ Granting the extension a host doesn't change what the devtools server accepts. T
 
 The panel sends requests from its own origin, `chrome-extension://<id>`. Any installed extension can send requests to a loopback host, so the Vite plugin and the Express hub trust only the extension IDs they know.
 
-The `key` in `extension/manifest.json` fixes the ID of this extension to `dcogniffeelebaolkkfbopmjcblhblfk`, wherever you load it from. The Vite plugin and the Express hub trust `chrome-extension://dcogniffeelebaolkkfbopmjcblhblfk` by default, so the panel works with no `allowedOrigins` setting. They refuse every other extension origin.
+The Vite plugin and the Express hub trust two extension origins by default, so the panel works with no `allowedOrigins` setting:
+
+| Build                     | Origin                                                |
+| ------------------------- | ----------------------------------------------------- |
+| From the Chrome Web Store | `chrome-extension://enammljejjlhjlnboaakcfcnnnplkafb` |
+| Unpacked from this repo   | `chrome-extension://dcogniffeelebaolkkfbopmjcblhblfk` |
+
+The `key` in `extension/manifest.json` fixes the ID of the unpacked build. The servers refuse every other extension origin.
 
 If you build the extension with another `key`, or without one, Chrome gives it another ID. Copy that ID from the extension card in `chrome://extensions` and add its origin to `allowedOrigins`:
 

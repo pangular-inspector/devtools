@@ -156,6 +156,7 @@ describe('pangularVite allowedOrigins', () => {
   it('accepts the Pangular Inspector extension with no allowedOrigins', () => {
     const { status } = plugin([]);
     expect(status('chrome-extension://dcogniffeelebaolkkfbopmjcblhblfk')).toBe('next');
+    expect(status('chrome-extension://enammljejjlhjlnboaakcfcnnnplkafb')).toBe('next');
   });
 
   it('refuses a Chrome extension that is not listed', () => {
