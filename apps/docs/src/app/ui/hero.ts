@@ -56,7 +56,9 @@ export class NgmdHero {
   );
 
   readonly titleClass = computed(() =>
-    this.gradient() ? 'bg-clip-text text-transparent' : 'text-zinc-900 dark:text-zinc-100',
+    this.gradient()
+      ? '-mb-[0.2em] pb-[0.2em] bg-clip-text text-transparent'
+      : 'text-zinc-900 dark:text-zinc-100',
   );
 
   readonly bodyClass = computed(() => 'text-zinc-700 dark:text-zinc-300');
