@@ -146,7 +146,7 @@ interface StackItem {
             >
               <span class="sm:block sm:whitespace-nowrap"
                 ><span
-                  class="ngmd-hero-anim inline-block pb-1 bg-clip-text text-transparent ngmd-hero-gradient"
+                  class="ngmd-hero-anim inline-block -mb-[0.2em] pb-[0.2em] bg-clip-text text-transparent ngmd-hero-gradient"
                   [style.background-image]="angularGradient"
                   >Angular</span
                 >&ngsp;<span class="ngmd-hero-anim inline-block">devtools</span></span
