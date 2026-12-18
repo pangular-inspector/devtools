@@ -92,7 +92,7 @@
     "@schematics/angular": "^22.1.8",
     "@types/express": "^5.0.1",
     "@types/node": "^24.0.0",
-    "@vitest/coverage-v8": "4.1.11",
+    "@vitest/coverage-v8": "4.1.12",
     "jsdom": "^28.0.0",
     "nx": "23.2.1",
     "oxlint": "1.90.0",
