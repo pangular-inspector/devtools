@@ -1,0 +1,9 @@
+can you check if I am impacted and create and use a new readonly token use claude in chrome
+
+---
+
+I've added it
+
+---
+
+open a PR for the ci.yml change
