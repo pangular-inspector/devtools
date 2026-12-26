@@ -1,0 +1,18 @@
+{
+  "tool_use_id": "toolu_017nuQCGrbDw5CTQgjwEdPfj",
+  "agent_id": "a45fc618d0e8a7191",
+  "subagent_type": "web-fetch",
+  "task_description": "Read Cloudflare cf CLI docs",
+  "files": [
+    "apps/docs/vite.config.ts"
+  ],
+  "token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 80001,
+    "cache_read_tokens": 86307,
+    "output_tokens": 7398,
+    "api_call_count": 4
+  },
+  "started_at": "2026-12-26T21:33:37.407592+01:00",
+  "completed_at": "2026-12-26T21:33:37.408279+01:00"
+}
