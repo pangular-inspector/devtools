@@ -50,6 +50,11 @@ jobs:
         run: pnpm typecheck
 
       - name: Test and build affected projects
+        env:
+          # Only pushes to main write the shared Nx Cloud cache. Pull requests and
+          # release runs get no token and use the read-only default, which keeps an
+          # untrusted branch from poisoning the cache main builds read.
+          NX_CLOUD_ACCESS_TOKEN: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.NX_CLOUD_ACCESS_TOKEN || '' }}
         run: pnpm exec nx affected -t test build
 
       - name: Test devtools package
