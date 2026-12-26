@@ -220,7 +220,7 @@
     "@tanstack/query-core": "5.104.2",
     "mini-rx-store": "6.1.2",
     "rxjs": "~7.8.0",
-    "tsdown": "^0.23.13",
+    "tsdown": "^0.23.0",
     "h3": "^1.15.11"
   },
   "engines": {

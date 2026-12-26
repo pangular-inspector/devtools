@@ -76,7 +76,6 @@ describe('build-meta', () => {
       join(ws, 'package.json'),
       JSON.stringify({ name: 'workspace', devDependencies: { '@analogjs/platform': '2.7.5' } }),
     );
-    install(ws, '@analogjs/platform', '2.7.5');
     writeFileSync(join(ws, 'nx.json'), '{}');
     const shop = join(ws, 'apps/shop');
     mkdirSync(shop, { recursive: true });

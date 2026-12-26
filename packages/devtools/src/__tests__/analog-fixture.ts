@@ -13,11 +13,6 @@ export const BASE_FILES: Record<string, string> = {
     dependencies: { '@analogjs/router': '2.7.5' },
     devDependencies: { '@analogjs/platform': '2.7.5' },
   }),
-  // Installed here so the reported version never comes from the copy this repository installs.
-  'node_modules/@analogjs/platform/package.json': JSON.stringify({
-    name: '@analogjs/platform',
-    version: '2.7.5',
-  }),
   'vite.config.ts': `import analog from '@analogjs/platform';
 export default {
   plugins: [
