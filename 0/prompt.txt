@@ -1,0 +1,85 @@
+If this is preset issue why it worked on main ?
+
+---
+
+I see it failed again 
+
+<pasted_content id="e36c">
+1. 21:37:54.647
+
+2. 21:37:54.647
+The '@analogjs/platform' server has been successfully built.
+3. 21:37:54.647
+
+4. 21:37:54.647
+> nx run pangular-inspector-docs:deploy
+5. 21:37:54.647
+
+6. 21:37:54.647
+> wrangler deploy
+7. 21:37:54.647
+
+8. 21:37:55.625
+
+9. 21:37:55.626
+ ⛅️ wrangler 4.147.0
+10. 21:37:55.626
+────────────────────
+11. 21:37:55.758
+▲ [WARNING] Failed to match Worker name. Your config file is using the Worker name "angular-devtools-docs", but the CI system expected "angular-devtools". Overriding using the CI provided Worker name. Workers Builds connected builds will attempt to open a pull request to resolve this config name mismatch.
+12. 21:37:55.758
+
+13. 21:37:55.758
+
+14. 21:37:56.443
+
+15. 21:37:56.443
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+16. 21:37:56.443
+
+17. 21:37:56.445
+✘ [ERROR] The name in your wrangler.jsonc file (angular-devtools) must match the name of your Worker. Please update the name field in your wrangler.jsonc file.
+18. 21:37:56.445
+
+19. 21:37:56.445
+
+20. 21:37:56.455
+🪵  Logs were written to "/opt/buildhome/.config/.wrangler/logs/wrangler-2026-12-26_20-37-55_257.log"
+21. 21:37:56.489
+
+22. 21:37:56.489
+
+23. 21:37:56.489
+Warning: command "wrangler deploy" exited with non-zero status code
+24. 21:37:56.489
+ NX   Running target deploy for project pangular-inspector-docs and 2 tasks it depends on failed
+25. 21:37:56.489
+
+26. 21:37:56.489
+Failed tasks:
+27. 21:37:56.489
+
+28. 21:37:56.489
+- pangular-inspector-docs:deploy
+29. 21:37:56.489
+
+30. 21:37:56.489
+
+31. 21:37:56.489
+Output of 1 successful task was not shown. Run with --verbose or --output-style=static to see it.
+32. 21:37:56.489
+Hint: run the command with --verbose for more details.
+
+* [Support](https://support.cloudflare.com/)
+* [System status](https://www.cloudflarestatus.com/)
+* [Careers](https://www.cloudflare.com/careers/)
+* [Terms of Use](https://www.cloudflare.com/website-terms/)
+* [Report Security Issues](https://www.cloudflare.com/disclosure/)
+* [Privacy Policy](https://www.cloudflare.com/privacypolicy/)
+* Cookie Preferences
+* © 2026 Cloudflare, Inc.
+</pasted_content id="e36c">
+
+---
+
+didnt we moved to cloudflare cli
