@@ -296,12 +296,17 @@ export default {
   });
 
   it('uses the Vite root for every surface when an Nx workspace has several Analog apps', async () => {
-    const { 'package.json': pkg, ...app } = BASE_FILES;
+    const {
+      'package.json': pkg,
+      'node_modules/@analogjs/platform/package.json': installed,
+      ...app
+    } = BASE_FILES;
     const inApp = (name: string) =>
       Object.fromEntries(Object.entries(app).map(([file, text]) => [`apps/${name}/${file}`, text]));
     const ws = makeProject(
       {
         'package.json': pkg,
+        'node_modules/@analogjs/platform/package.json': installed,
         'nx.json': '{}',
         'apps/blog/src/app/pages/blog-only.page.ts': app['src/app/pages/index.page.ts']!,
         'apps/blog/vite.config.ts': `import analog from '@analogjs/platform';\nexport default { plugins: [analog({ ssr: false })] };\n`,

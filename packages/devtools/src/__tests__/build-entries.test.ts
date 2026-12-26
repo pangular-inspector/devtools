@@ -139,6 +139,7 @@ describe('the real build', () => {
         file,
         map: JSON.parse(readFileSync(join(outDir, file), 'utf8')) as {
           sources: string[];
+          ignoreList?: number[];
           x_google_ignoreList?: number[];
         },
       }));
@@ -149,14 +150,15 @@ describe('the real build', () => {
         `//# sourceMappingURL=${file}`,
       );
     }
-    const ignored = maps.flatMap(({ map }) =>
-      (map.x_google_ignoreList ?? []).map((index) => map.sources[index]!),
-    );
+    // Rolldown writes the standard `ignoreList`; older versions wrote `x_google_ignoreList`.
+    const ignoreList = (map: { ignoreList?: number[]; x_google_ignoreList?: number[] }) =>
+      map.ignoreList ?? map.x_google_ignoreList ?? [];
+    const ignored = maps.flatMap(({ map }) => ignoreList(map).map((index) => map.sources[index]!));
     const tap = maps.filter(({ map }) => map.sources.some((s) => s.endsWith('/console-tap.ts')));
     expect(tap.length).toBeGreaterThan(0);
     for (const { map } of tap) {
       const index = map.sources.findIndex((s) => s.endsWith('/console-tap.ts'));
-      expect(map.x_google_ignoreList).toContain(index);
+      expect(ignoreList(map)).toContain(index);
     }
     // The overlay's own frames stay visible.
     expect(ignored.filter((s) => !s.includes('node_modules'))).toEqual(

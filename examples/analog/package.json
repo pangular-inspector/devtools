@@ -9,8 +9,8 @@
     "preview": "node dist/analog/server/index.mjs"
   },
   "dependencies": {
-    "@analogjs/content": "2.7.5",
-    "@analogjs/router": "2.7.5",
+    "@analogjs/content": "2.9.8",
+    "@analogjs/router": "2.9.8",
     "@angular/common": "^22.1.0",
     "@angular/compiler": "^22.1.0",
     "@angular/core": "^22.1.0",
@@ -21,7 +21,7 @@
     "front-matter": "^4.0.2",
     "h3": "^1.15.11",
     "marked": "^15.0.12",
-    "marked-gfm-heading-id": "^4.1.1",
+    "marked-gfm-heading-id": "^4.1.5",
     "marked-highlight": "^2.2.1",
     "marked-mangle": "^1.1.10",
     "pangular-plugin-example": "workspace:*",
@@ -30,8 +30,8 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@analogjs/platform": "2.7.5",
-    "@analogjs/vite-plugin-angular": "2.7.5",
+    "@analogjs/platform": "2.9.8",
+    "@analogjs/vite-plugin-angular": "2.9.8",
     "@angular/build": "^22.1.8",
     "@angular/compiler-cli": "^22.1.0",
     "@pangular-inspector/devtools": "workspace:*",
