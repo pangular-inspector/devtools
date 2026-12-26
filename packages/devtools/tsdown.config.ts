@@ -16,6 +16,10 @@ const shared = {
   // The package exports name `.mjs` files, which the browser build would
   // otherwise write as `.js`.
   outExtensions: () => ({ js: '.mjs', dts: '.d.mts' }),
+  // The browser and Node builds write into the same `dist`. tsdown's default hash
+  // only covers a chunk's module ids, so both builds name their `config` chunk the
+  // same and the second overwrites the first. A content hash keeps the names apart.
+  hash: 'content',
 } satisfies UserConfig;
 
 /**

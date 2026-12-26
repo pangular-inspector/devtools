@@ -198,7 +198,7 @@ Checks the selected page's client calls for requests that cost time. Transfer ca
 | **Waterfall**            | 3 or more calls ran one after another: each started within 50 ms after the previous one ended.             |
 | **Repeated server call** | A call the server made while rendering the page ran again in the browser, so the transfer cache missed it. |
 
-Each finding says what happened, how many milliseconds it costs where that can be told, and what to try, such as sharing one request or starting the calls together with `forkJoin`. A waterfall can be on purpose, when a call needs the response before it. **Show first call** opens the first call of the finding in the timeline preview. The `lint-http` agent tool runs the same checks, and the [Audit](./audit.md) and the `snapshot` agent tool include their findings.
+Each finding says what happened, how many milliseconds it costs where that can be told, and what to try, such as sharing one request or starting the calls together with `forkJoin`. A waterfall can be on purpose, when a call needs the response before it. **Show first call** opens the first call of the finding in the timeline preview. A screen reader names the button after its finding, such as "Show first call of: 3 calls ran one after another, …". The `lint-http` agent tool runs the same checks, and the [Audit](./audit.md) and the `snapshot` agent tool include their findings.
 
 ### Native fetch calls
 

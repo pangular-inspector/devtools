@@ -269,7 +269,7 @@ interface TestedUrl {
                           navigationAllowed() ? null : 'route-tree-writes-off'
                         "
                         (click)="navigate(row.node, rowEl)"
-                        [attr.aria-label]="'Navigate to ' + row.node.fullPath"
+                        [attr.aria-label]="'Go to ' + row.node.fullPath"
                       >
                         Go
                       </button>

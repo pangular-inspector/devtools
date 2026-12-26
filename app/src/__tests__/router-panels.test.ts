@@ -108,7 +108,7 @@ describe('RouteTree row actions', () => {
 
     const again = el(fixture).querySelector<HTMLInputElement>('input.param')!;
     expect(again.value).toBe('42');
-    button(fixture, 'Navigate to users/:id').click();
+    button(fixture, 'Go to users/:id').click();
     await settle(fixture);
     expect(calls[0]).toMatchObject({ request: { params: { id: '42' } } });
   });
@@ -120,7 +120,7 @@ describe('RouteTree row actions', () => {
       return Promise.resolve({ id: 3, outcome: 'succeeded', finalUrl: '/users/7' });
     });
     await settle(fixture);
-    button(fixture, 'Navigate to users/:id').click();
+    button(fixture, 'Go to users/:id').click();
     await settle(fixture);
     expect(calls).toEqual([]);
     const field = el(fixture).querySelector<HTMLInputElement>('input.param')!;
@@ -135,7 +135,7 @@ describe('RouteTree row actions', () => {
 
     field.value = '7';
     field.dispatchEvent(new Event('input'));
-    button(fixture, 'Navigate to users/:id').click();
+    button(fixture, 'Go to users/:id').click();
     await settle(fixture);
     expect(calls).toEqual([
       {
@@ -159,7 +159,7 @@ describe('RouteTree row actions', () => {
     expect(hint?.textContent?.trim()).toBe(
       'Navigating and clearing navigations is turned off in the devtools config (actions.router).',
     );
-    expect(button(fixture, 'Navigate to users/:id').disabled).toBe(true);
+    expect(button(fixture, 'Go to users/:id').disabled).toBe(true);
     expect(button(fixture, 'Read lazy routes of lazy').disabled).toBe(false);
   });
 
@@ -213,11 +213,11 @@ describe('RouteTree page switch', () => {
       Promise.resolve(name === 'router-match' ? matched : { error: 'Guard said no' }),
     );
     await settle(fixture);
-    button(fixture, 'Navigate to users/:id').click();
+    button(fixture, 'Go to users/:id').click();
     await settle(fixture);
     expect(el(fixture).querySelector('input.param')?.getAttribute('aria-invalid')).toBe('true');
     typeParam(fixture, '9');
-    button(fixture, 'Navigate to users/:id').click();
+    button(fixture, 'Go to users/:id').click();
     predict(fixture, '/users/1');
     await settle(fixture);
     expect(el(fixture).querySelector('.result')).not.toBeNull();
@@ -239,7 +239,7 @@ describe('RouteTree page switch', () => {
     await settle(fixture);
     predict(fixture, '/users/1');
     typeParam(fixture, '1');
-    button(fixture, 'Navigate to users/:id').click();
+    button(fixture, 'Go to users/:id').click();
     await settle(fixture);
     expect(answers).toHaveLength(2);
 
@@ -498,7 +498,7 @@ describe('RouteTree edge cases', () => {
       offline,
     );
     await settle(fixture);
-    expect(el(fixture).querySelector('[aria-label="Navigate to /"]')).toBeNull();
+    expect(el(fixture).querySelector('[aria-label="Go to /"]')).toBeNull();
   });
 });
 
