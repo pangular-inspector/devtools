@@ -21,7 +21,7 @@
         <p class="hint">{{ finding.hint }}</p>
         <button
           type="button"
-          [attr.aria-label]="'Show the first call of: ' + finding.message"
+          [attr.aria-label]="'Show first call of: ' + finding.message"
           (click)="open.emit(finding.callIds[0])"
         >
           Show first call

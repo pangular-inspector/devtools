@@ -93,7 +93,7 @@ describe('NetworkInspector HTTP lint', () => {
       'GET /api/user ran 2 times within 300 ms.',
     );
     const show = items[1].querySelector('button')!;
-    expect(show.getAttribute('aria-label')).toContain('Show the first call of: 3 calls ran');
+    expect(show.getAttribute('aria-label')).toContain('Show first call of: 3 calls ran');
     show.click();
     await fixture.whenStable();
     expect(inspector.selectedCall()?.id).toBe('c');
