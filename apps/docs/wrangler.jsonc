@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "angular-devtools-docs",
+  "name": "angular-devtools",
   "compatibility_date": "2026-05-01",
   // The site is fully prerendered, so it is served as static assets only.
   "assets": {

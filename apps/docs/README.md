@@ -12,9 +12,12 @@ pnpm docs:dev     # dev server on http://localhost:5173
 pnpm docs:build   # production build in dist/apps/docs
 pnpm docs:test    # unit tests for the build plugins
 pnpm docs:deploy  # build, then deploy to Cloudflare Workers with wrangler
+pnpm docs:deploy:preview  # build, then upload a preview version without deploying it
 ```
 
 `docs:deploy` serves the prerendered pages in `dist/apps/docs/analog/public` as static assets, using `wrangler.jsonc`. Log in once with `pnpm --filter pangular-inspector-docs exec wrangler login`, or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in CI.
+
+`docs:deploy:preview` runs `wrangler versions upload`: it uploads a new version with its own preview URL and leaves the live site alone. Cloudflare Workers Builds runs it for pull request branches, and `docs:deploy` for `main`.
 
 These scripts run Nx targets. The `@nx/vite` and `@nx/vitest` plugins infer them from `vite.config.ts`. You can also run any target directly, for example `pnpm nx typecheck pangular-inspector-docs` or `pnpm nx preview pangular-inspector-docs`.
 
