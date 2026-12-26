@@ -103,6 +103,12 @@ export default defineConfig(async () => ({
       // from <repo>/dist, so it stays under apps/docs.
       ssrBuildDir: resolve(import.meta.dirname, '.analog/ssr'),
       nitro: {
+        // Nitro picks its preset from the environment, and in Cloudflare Workers
+        // Builds (WORKERS_CI) it picks cloudflare-module. That preset writes
+        // .wrangler/deploy/config.json, which makes `wrangler deploy` bundle the
+        // SSR server instead of uploading the prerendered assets in wrangler.jsonc.
+        // node-server is the preset local builds use, and the `preview` target runs it.
+        preset: 'node-server',
         buildDir: resolve(import.meta.dirname, '.analog/nitro'),
         output: {
           dir: resolve(outDir, 'analog'),

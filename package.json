@@ -49,7 +49,8 @@
     "docs:test": "nx test pangular-inspector-docs",
     "docs:agent-tools": "node scripts/docs-agent-tools.mjs",
     "docs:api": "node scripts/docs-api.mjs",
-    "docs:deploy": "nx deploy pangular-inspector-docs"
+    "docs:deploy": "nx deploy pangular-inspector-docs",
+    "docs:deploy:preview": "nx deploy-preview pangular-inspector-docs"
   },
   "private": true,
   "packageManager": "pnpm@10.33.4",

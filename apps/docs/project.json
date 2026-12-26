@@ -18,6 +18,11 @@
       "dependsOn": ["build"],
       "command": "wrangler deploy",
       "options": {"cwd": "{projectRoot}"}
+    },
+    "deploy-preview": {
+      "dependsOn": ["build"],
+      "command": "wrangler preview",
+      "options": {"cwd": "{projectRoot}"}
     }
   }
 }

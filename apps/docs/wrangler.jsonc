@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "angular-devtools-docs",
+  "name": "angular-devtools",
   "compatibility_date": "2026-05-01",
   // The site is fully prerendered, so it is served as static assets only.
   "assets": {
@@ -10,4 +10,7 @@
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
   },
+  // Pull request builds in Workers Builds run `wrangler preview`, which needs this
+  // block. Assets and compatibility settings stay at the top level.
+  "previews": {},
 }
