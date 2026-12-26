@@ -131,6 +131,23 @@ describe('the real build', () => {
     expect(chunks.some((chunk) => chunk.fileName.startsWith('devframe'))).toBe(false);
   }, 60_000);
 
+  it('never writes a browser chunk and a different Node chunk under one name', async () => {
+    // Both builds write into the same `dist`, so a shared name means the second
+    // build overwrites the first and its importers lose their exports.
+    const [browser, node] = await Promise.all([
+      buildInto(browserConfig, 'collide-browser'),
+      buildInto(nodeConfig, 'collide-node'),
+    ]);
+    const nodeFiles = new Set(readdirSync(node.outDir));
+    const clashes = readdirSync(browser.outDir).filter(
+      (file) =>
+        nodeFiles.has(file) &&
+        readFileSync(join(browser.outDir, file), 'utf8') !==
+          readFileSync(join(node.outDir, file), 'utf8'),
+    );
+    expect(clashes).toEqual([]);
+  }, 120_000);
+
   it('ignore-lists the console tap in the browser source maps, and nothing of ours besides', async () => {
     const { outDir } = await buildInto(browserConfig, 'browser-maps');
     const maps = readdirSync(outDir)
@@ -139,6 +156,7 @@ describe('the real build', () => {
         file,
         map: JSON.parse(readFileSync(join(outDir, file), 'utf8')) as {
           sources: string[];
+          ignoreList?: number[];
           x_google_ignoreList?: number[];
         },
       }));
@@ -149,14 +167,15 @@ describe('the real build', () => {
         `//# sourceMappingURL=${file}`,
       );
     }
-    const ignored = maps.flatMap(({ map }) =>
-      (map.x_google_ignoreList ?? []).map((index) => map.sources[index]!),
-    );
+    // Rolldown writes the standard `ignoreList`; versions before 1.6 wrote `x_google_ignoreList`.
+    const ignoreList = (map: { ignoreList?: number[]; x_google_ignoreList?: number[] }) =>
+      map.ignoreList ?? map.x_google_ignoreList ?? [];
+    const ignored = maps.flatMap(({ map }) => ignoreList(map).map((index) => map.sources[index]!));
     const tap = maps.filter(({ map }) => map.sources.some((s) => s.endsWith('/console-tap.ts')));
     expect(tap.length).toBeGreaterThan(0);
     for (const { map } of tap) {
       const index = map.sources.findIndex((s) => s.endsWith('/console-tap.ts'));
-      expect(map.x_google_ignoreList).toContain(index);
+      expect(ignoreList(map)).toContain(index);
     }
     // The overlay's own frames stay visible.
     expect(ignored.filter((s) => !s.includes('node_modules'))).toEqual(
