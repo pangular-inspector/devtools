@@ -2,11 +2,13 @@
 
 All notable changes to `@pangular-inspector/devtools` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com).
 
-## Unreleased
+## 1.1.1
 
 ### Fixes
 
 - The Vite plugin and the Express hub trust the Chrome Web Store build of the extension, `chrome-extension://enammljejjlhjlnboaakcfcnnnplkafb`. They trusted only the ID of an unpacked build, so the store build got `403` unless its origin was in `allowedOrigins`.
+- WebMCP: from Angular 22.4 a Signal Form tool answers with `{ success, errors }` in place of text, so every call showed as `done` and a failed submit as a success. The answer reads back as the text earlier versions gave. Only tools that declare that output schema are read this way, so other tools with a `success` field keep their own text.
+- Panel: the route tree's **Go** button is named "Go to <path>", and the Network findings' **Show first call** button "Show first call of: <finding>", so each accessible name starts with the visible label and speech input can reach it.
 
 ## 1.1.0
 
