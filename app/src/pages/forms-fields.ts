@@ -120,7 +120,9 @@ export interface FieldRow {
                 <button
                   type="button"
                   class="field"
-                  [attr.aria-label]="'Show details for ' + (row.node.path || 'the form')"
+                  [attr.aria-label]="
+                    'Show details for ' + (row.node.path || row.node.key || 'the form')
+                  "
                   [attr.aria-pressed]="row.node.path === fieldPath()"
                   [attr.title]="row.node.path || '(form)'"
                   (focus)="highlight.emit({ formId: form().id, path: row.node.path })"

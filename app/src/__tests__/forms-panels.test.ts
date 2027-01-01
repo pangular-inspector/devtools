@@ -304,6 +304,22 @@ describe('FormsFieldDetail', () => {
 });
 
 describe('FormsInspector fields', () => {
+  it('keeps the visible text of every row button in its accessible name', async () => {
+    const named = { ...form, root: { ...form.root, key: 'signup' } };
+    const fixture = TestBed.createComponent(FormsInspector);
+    fixture.componentRef.setInput(
+      'rpc',
+      fakeClient(() => Promise.resolve('about signup'), [named]),
+    );
+    await settle(fixture);
+    const rows = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('th button.field'),
+      (row) => [row.textContent!.trim(), row.getAttribute('aria-label')!],
+    );
+    expect(rows[0]).toEqual(['signup', 'Show details for signup']);
+    for (const [visible, name] of rows) expect(name).toContain(visible);
+  });
+
   it('names the row button for what it does, toggles it, and closes the detail', async () => {
     const fixture = TestBed.createComponent(FormsInspector);
     fixture.componentRef.setInput(
