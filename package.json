@@ -96,7 +96,7 @@
     "@vitest/coverage-v8": "4.1.12",
     "jsdom": "^28.0.0",
     "nx": "23.2.1",
-    "oxlint": "1.90.0",
+    "oxlint": "1.100.0",
     "playwright": "^1.63.0",
     "prettier": "^3.8.1",
     "sass": "^1.105.0",
