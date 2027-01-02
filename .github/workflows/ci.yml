@@ -252,7 +252,7 @@ jobs:
       # Keep the two in step.
       - uses: actions/setup-node@v7
         with:
-          node-version: 22.12.0
+          node-version: 22.24.0
 
       - name: Install the tarball into an empty project
         working-directory: ${{ runner.temp }}
